@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T12:38:58.302989+00:00",
+  "claims": [
+    {
+      "claim": "annual leave",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.9048,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 "
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks explicitly contain details about the annual leave entitlement for permanent full-time shore staff, including carry-over rules and pro-rata accrual for new hires."
+    },
+    {
+      "claim": "sick leave",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.9049,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavemen"
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.8555,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 "
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks explicitly discuss sick leave policy, including paid sick leave allowances of up to 12 working days per calendar year and notification requirements for consecutive absences."
+    },
+    {
+      "claim": "parental leave",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.9052,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavemen"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunk [leave_and_benefits_policy.pdf:p2:c1] explicitly contains policy details regarding parental leave, specifying primary caregiver leave as 16 weeks at full base pay and secondary caregiver leave as 4 weeks at full base pay."
+    },
+    {
+      "claim": "travel and expense reimbursements",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+          "score": 0.6847,
+          "location": "s4:3. Expense Submission Window",
+          "excerpt": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational "
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1",
+          "score": 0.6677,
+          "location": "s3:2. Accommodation and Per Diem",
+          "excerpt": "## 2. Accommodation and Per Diem\n- Standard hotel reimbursement cap is 180 USD per night (240 USD in Tier-1 port cities: Singapore, Rotterdam, London).\n- Daily meal per diem is 65 USD per full travel day; alcohol is not reimbursable under a"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s2_1__Domestic_and_International:c1",
+          "score": 0.6164,
+          "location": "s2:1. Domestic and International Flights",
+          "excerpt": "## 1. Domestic and International Flights\n- Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.\n- International flights exceeding 7 hours may be booked in Premium Economy with Departmen"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks directly contain guidelines regarding travel and expense reimbursements, including submission windows, accommodation caps, per diems, and flight booking rules."
+    },
+    {
+      "claim": "overtime approval",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.9261,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks directly contain guidelines regarding overtime approval and compensation for shore staff."
+    }
+  ],
+  "capability_gaps": [],
+  "forced_refusal_topics": [],
+  "summary": "Evaluated 5 claim(s): 5 supported, 0 partially supported, 0 unsupported/out-of-scope."
+}

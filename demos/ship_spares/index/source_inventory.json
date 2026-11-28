@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T11:41:57.665989+00:00",
+  "source_dir": "demos\\ship_spares\\documents",
+  "total_files": 3,
+  "indexed_files": 3,
+  "total_chunks": 12,
+  "documents": [
+    {
+      "document_id": "approved_suppliers.md",
+      "file_name": "approved_suppliers.md",
+      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.md",
+      "relative_path": "approved_suppliers.md",
+      "extension": ".md",
+      "size_bytes": 1010,
+      "checksum_sha256": "ffc14237b6194d7ffa0ccb17c6485ec9e3d01606372f67d692bb20c8bd5ff278",
+      "status": "indexed",
+      "chunk_count": 4,
+      "page_count": null,
+      "row_count": null,
+      "duplicate_of": null,
+      "warnings": []
+    },
+    {
+      "document_id": "procurement_policy.md",
+      "file_name": "procurement_policy.md",
+      "file_path": "demos\\ship_spares\\documents\\procurement_policy.md",
+      "relative_path": "procurement_policy.md",
+      "extension": ".md",
+      "size_bytes": 1006,
+      "checksum_sha256": "9cb8ec5763a16f6c695f8a509bb673f02dfa1b15b03b05d5f6d3b1654cf67c14",
+      "status": "indexed",
+      "chunk_count": 4,
+      "page_count": null,
+      "row_count": null,
+      "duplicate_of": null,
+      "warnings": []
+    },
+    {
+      "document_id": "spares_catalogue.csv",
+      "file_name": "spares_catalogue.csv",
+      "file_path": "demos\\ship_spares\\documents\\spares_catalogue.csv",
+      "relative_path": "spares_catalogue.csv",
+      "extension": ".csv",
+      "size_bytes": 952,
+      "checksum_sha256": "b7e6c05dc8fa998fb71af9b86f1401ab624a78e33399d59664b23c25bf97c3e4",
+      "status": "indexed",
+      "chunk_count": 4,
+      "page_count": null,
+      "row_count": 10,
+      "duplicate_of": null,
+      "warnings": []
+    }
+  ],
+  "warnings": []
+}

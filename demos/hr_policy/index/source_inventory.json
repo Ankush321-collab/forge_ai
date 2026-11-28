@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T12:38:44.484218+00:00",
+  "source_dir": "demos\\hr_policy\\documents",
+  "total_files": 3,
+  "indexed_files": 3,
+  "total_chunks": 9,
+  "documents": [
+    {
+      "document_id": "leave_and_benefits_policy.pdf",
+      "file_name": "leave_and_benefits_policy.pdf",
+      "file_path": "demos\\hr_policy\\documents\\leave_and_benefits_policy.pdf",
+      "relative_path": "leave_and_benefits_policy.pdf",
+      "extension": ".pdf",
+      "size_bytes": 1965,
+      "checksum_sha256": "798db1d667510f33bce75602a26189ff662521607bdc653ffde2c9b4ba54ec23",
+      "status": "indexed",
+      "chunk_count": 2,
+      "page_count": 2,
+      "row_count": null,
+      "duplicate_of": null,
+      "warnings": []
+    },
+    {
+      "document_id": "remote_and_overtime_policy.md",
+      "file_name": "remote_and_overtime_policy.md",
+      "file_path": "demos\\hr_policy\\documents\\remote_and_overtime_policy.md",
+      "relative_path": "remote_and_overtime_policy.md",
+      "extension": ".md",
+      "size_bytes": 879,
+      "checksum_sha256": "e2d08df68ad32ff410592c0680d0a06ae27215f051f00a7cef8b3498012d014c",
+      "status": "indexed",
+      "chunk_count": 3,
+      "page_count": null,
+      "row_count": null,
+      "duplicate_of": null,
+      "warnings": []
+    },
+    {
+      "document_id": "travel_and_expenses.md",
+      "file_name": "travel_and_expenses.md",
+      "file_path": "demos\\hr_policy\\documents\\travel_and_expenses.md",
+      "relative_path": "travel_and_expenses.md",
+      "extension": ".md",
+      "size_bytes": 925,
+      "checksum_sha256": "8722dac00f6d00147a6fd46191063f00454d2600b88775e3be56405b66a9c202",
+      "status": "indexed",
+      "chunk_count": 4,
+      "page_count": null,
+      "row_count": null,
+      "duplicate_of": null,
+      "warnings": []
+    }
+  ],
+  "warnings": []
+}

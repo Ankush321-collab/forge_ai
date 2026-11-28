@@ -1,0 +1,23 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Transient ForgeAI runs (commit demos/ separately)
+runs/*
+!runs/.gitkeep

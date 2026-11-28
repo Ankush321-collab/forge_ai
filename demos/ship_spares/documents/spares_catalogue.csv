@@ -1,0 +1,11 @@
+part_no,name,category,stock,reorder_level,unit_price_usd,lead_time_days,preferred_supplier
+SP-101,Bilge Pump Mechanical Seal,Pumps,14,6,85.50,5,Nordic Marine Spares
+SP-102,Main Engine Fuel Injector Nozzle,Engine,4,5,640.00,14,Kobe Diesel Works
+SP-103,Auxiliary Generator AVR Module,Electrical,2,3,1120.00,10,Rotterdam ElectroMarine
+SP-104,Lube Oil Purifier Bowl Gasket Kit,Separators,28,10,42.00,3,Nordic Marine Spares
+SP-105,Turbocharger Bearing Cartridge,Engine,1,2,2850.00,21,Kobe Diesel Works
+SP-106,Freshwater Hydrophore Pressure Switch,Pumps,11,4,95.00,4,Singapore Valve & Control
+SP-107,CO2 Fire Suppression Release Valve,Safety,6,4,490.00,7,Rotterdam ElectroMarine
+SP-108,Steering Gear Hydraulic Filter Element,Hydraulics,19,8,64.00,3,Singapore Valve & Control
+SP-109,Ballast Water UV Sensor Probe,Environmental,3,3,780.00,12,Nordic Marine Spares
+SP-110,Exhaust Gas Temp Thermocouple Type-K,Instrumentation,15,5,52.00,5,Rotterdam ElectroMarine

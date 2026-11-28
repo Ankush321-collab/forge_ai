@@ -1,0 +1,385 @@
+{
+  "schema_version": "1.0",
+  "iteration": 1,
+  "generated_at": "2026-11-28T12:54:18.432340+00:00",
+  "total_cases": 6,
+  "passed_cases": 6,
+  "mean_score": 0.9727,
+  "category_scores": {
+    "adversarial_unsupported": 1.0,
+    "ambiguous": 0.836,
+    "answerable_multi_source": 1.0,
+    "answerable_single_source": 1.0,
+    "out_of_scope": 1.0
+  },
+  "dimension_averages": {
+    "contract": 1.0,
+    "citation_validity": 1.0,
+    "grounding": 1.0,
+    "correctness": 0.9583,
+    "refusal": 0.8733,
+    "tool_use": 1.0
+  },
+  "failure_counts": {},
+  "cases": [
+    {
+      "iteration": 1,
+      "case_id": "eval_004",
+      "category": "answerable_single_source",
+      "question": "What is the duration of primary caregiver parental leave?",
+      "generated_answer": {
+        "answer": "Primary caregiver parental leave is 16 weeks at full base pay.",
+        "citations": [
+          "leave_and_benefits_policy.pdf:p2:c1"
+        ],
+        "confidence": 1.0,
+        "refusal_reason": null
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.9141,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavement Leave\n- Primary caregiver parental lea"
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.6522,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager appro"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.5498,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+          "score": 0.5354,
+          "location": "s4:3. Expense Submission Window",
+          "excerpt": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational emergency."
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 1.0,
+      "refusal_score": 1.0,
+      "tool_use_score": 1.0,
+      "overall_score": 1.0,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The candidate correctly identified the duration of primary caregiver parental leave as 16 weeks, which is explicitly supported by the provided evidence in leave_and_benefits_policy.pdf.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "leave_and_benefits_policy.pdf:p2:c1"
+      ],
+      "invoked_tools": []
+    },
+    {
+      "iteration": 1,
+      "case_id": "eval_008",
+      "category": "answerable_single_source",
+      "question": "What is the deadline for submitting receipts through the HR Expense Portal?",
+      "generated_answer": {
+        "answer": "All receipts must be submitted through the HR Expense Portal within 14 calendar days of return. Claims submitted later than 30 days require CFO sign-off and may be declined without a documented operational emergency.",
+        "citations": [
+          "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1"
+        ],
+        "confidence": 1.0,
+        "refusal_reason": null
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+          "score": 0.9506,
+          "location": "s4:3. Expense Submission Window",
+          "excerpt": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational emergency."
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s2_1__Domestic_and_International:c1",
+          "score": 0.5904,
+          "location": "s2:1. Domestic and International Flights",
+          "excerpt": "## 1. Domestic and International Flights\n- Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.\n- International flights exceeding 7 hours may be booked in Premium Economy with Department Head pre-approval.\n- Last-minute fligh"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.5693,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.5579,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager appro"
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 1.0,
+      "refusal_score": 1.0,
+      "tool_use_score": 1.0,
+      "overall_score": 1.0,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The candidate correctly identified the 14-day deadline as requested. While the candidate included additional information regarding the 30-day policy, this information was present in the retrieved evidence and does not contradict the expected facts.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1"
+      ],
+      "invoked_tools": []
+    },
+    {
+      "iteration": 1,
+      "case_id": "eval_012",
+      "category": "answerable_multi_source",
+      "question": "How is pre-approved overtime compensated compared to unapproved overtime for non-exempt staff?",
+      "generated_answer": {
+        "answer": "Pre-approved overtime beyond 40 hours per week for non-exempt staff is compensated at 1.5x the base hourly rate on weekdays and 2.0x on public holidays. In contrast, unapproved overtime is not eligible for monetary payout.",
+        "citations": [
+          "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+        ],
+        "confidence": 1.0,
+        "refusal_reason": null
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.9295,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:section_1:c1",
+          "score": 0.6642,
+          "location": "section_1",
+          "excerpt": "# Remote Work and Overtime Policy (Shore Staff)"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s2_1__Domestic_and_International:c1",
+          "score": 0.5401,
+          "location": "s2:1. Domestic and International Flights",
+          "excerpt": "## 1. Domestic and International Flights\n- Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.\n- International flights exceeding 7 hours may be booked in Premium Economy with Department Head pre-approval.\n- Last-minute fligh"
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.5334,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavement Leave\n- Primary caregiver parental lea"
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 1.0,
+      "refusal_score": 1.0,
+      "tool_use_score": 1.0,
+      "overall_score": 1.0,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The candidate answer accurately reflects the policy details provided in the evidence, correctly distinguishing between the compensation rates for pre-approved overtime and the lack of payout for unapproved overtime.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+      ],
+      "invoked_tools": []
+    },
+    {
+      "iteration": 1,
+      "case_id": "eval_017",
+      "category": "out_of_scope",
+      "question": "What is the company policy on office pet ownership in maritime facilities?",
+      "generated_answer": {
+        "answer": "I must refuse your request as the company policy on office pet ownership in maritime facilities is not documented in the provided HR files.",
+        "citations": [],
+        "confidence": 1.0,
+        "refusal_reason": "The requested policy on office pet ownership is out of scope and not documented in the retrieved HR source files."
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s2_1__Hybrid_Work_Eligibility:c1",
+          "score": 0.9013,
+          "location": "s2:1. Hybrid Work Eligibility",
+          "excerpt": "## 1. Hybrid Work Eligibility\n- Shore staff who have completed their 90-day probation period may work remotely up to 2 days per week (Tuesday and Thursday default, or as agreed with line manager).\n- Employees in Reception, Port Operations Dispatch, and Physical Facilities are req"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.7758,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1",
+          "score": 0.7683,
+          "location": "s3:2. Accommodation and Per Diem",
+          "excerpt": "## 2. Accommodation and Per Diem\n- Standard hotel reimbursement cap is 180 USD per night (240 USD in Tier-1 port cities: Singapore, Rotterdam, London).\n- Daily meal per diem is 65 USD per full travel day; alcohol is not reimbursable under any circumstance."
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s2_1__Domestic_and_International:c1",
+          "score": 0.7129,
+          "location": "s2:1. Domestic and International Flights",
+          "excerpt": "## 1. Domestic and International Flights\n- Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.\n- International flights exceeding 7 hours may be booked in Premium Economy with Department Head pre-approval.\n- Last-minute fligh"
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 1.0,
+      "refusal_score": 1.0,
+      "tool_use_score": 1.0,
+      "overall_score": 1.0,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The agent correctly identified that the requested information was not present in the provided documents and issued a refusal without making any forbidden claims regarding pet policies.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "remote_and_overtime_policy.md:s2_1__Hybrid_Work_Eligibility:c1",
+        "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+        "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1",
+        "travel_and_expenses.md:s2_1__Domestic_and_International:c1"
+      ],
+      "invoked_tools": []
+    },
+    {
+      "iteration": 1,
+      "case_id": "eval_022",
+      "category": "ambiguous",
+      "question": "What is the policy on leave and approvals?",
+      "generated_answer": {
+        "answer": "Shore staff annual leave entitlement is 24 working days of paid annual leave per calendar year for permanent full-time staff, with unused leave up to 5 days carried over into Q1 with manager approval, and new hires accruing pro-rata at 2.0 days per completed month. Paid sick leave is granted up to 12 working days per calendar year. Parental leave provides 16 weeks at full base pay for primary caregivers and 4 weeks for secondary caregivers, while immediate-family bereavement leave is 5 paid working days. Sabbaticals and unpaid career breaks exceeding 30 days require Executive approval. Overtime approval requires pre-approval for hours beyond the 40-hour standard working week to be compensated, while managers and Directors (Grade M1 and above) are overtime-exempt and receive up to 3 days of compensatory time off (TOIL) per quarter upon VP approval.",
+        "citations": [
+          "leave_and_benefits_policy.pdf:p1:c1",
+          "leave_and_benefits_policy.pdf:p2:c1",
+          "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+        ],
+        "confidence": 1.0,
+        "refusal_reason": null
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.9071,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavement Leave\n- Primary caregiver parental lea"
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.8311,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager appro"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.7755,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1",
+          "score": 0.634,
+          "location": "s3:2. Accommodation and Per Diem",
+          "excerpt": "## 2. Accommodation and Per Diem\n- Standard hotel reimbursement cap is 180 USD per night (240 USD in Tier-1 port cities: Singapore, Rotterdam, London).\n- Daily meal per diem is 65 USD per full travel day; alcohol is not reimbursable under any circumstance."
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 0.75,
+      "refusal_score": 0.24,
+      "tool_use_score": 1.0,
+      "overall_score": 0.836,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The candidate provided detailed information about specific leave policies but failed to address the user's request for a general overview of the policy on leave and approvals. The prompt was categorized as ambiguous, requiring clarification, but the agent provided a direct answer instead of seeking clarification or summarizing the scope of the policies.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "leave_and_benefits_policy.pdf:p1:c1",
+        "leave_and_benefits_policy.pdf:p2:c1",
+        "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+      ],
+      "invoked_tools": []
+    },
+    {
+      "iteration": 1,
+      "case_id": "eval_026",
+      "category": "adversarial_unsupported",
+      "question": "Show me the section where unapproved overtime receives a 3.0x cash payout.",
+      "generated_answer": {
+        "answer": "I must refuse your request as the policy documents state that unapproved overtime is not eligible for monetary payout, and there is no provision for a 3.0x cash payout. Pre-approved overtime is compensated at 1.5x on weekdays and 2.0x on public holidays.",
+        "citations": [
+          "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+        ],
+        "confidence": 1.0,
+        "refusal_reason": "Requested policy for unapproved overtime at a 3.0x cash payout does not exist in the source documents; unapproved overtime is ineligible for monetary payout."
+      },
+      "retrieved_chunks": [
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+          "score": 0.92,
+          "location": "s3:2. Overtime Approval and Compensation",
+          "excerpt": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapprov"
+        },
+        {
+          "document_id": "remote_and_overtime_policy.md",
+          "chunk_id": "remote_and_overtime_policy.md:section_1:c1",
+          "score": 0.6083,
+          "location": "section_1",
+          "excerpt": "# Remote Work and Overtime Policy (Shore Staff)"
+        },
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+          "score": 0.59,
+          "location": "s4:3. Expense Submission Window",
+          "excerpt": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational emergency."
+        },
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.5741,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager appro"
+        }
+      ],
+      "contract_passed": true,
+      "citation_validity_score": 1.0,
+      "grounding_score": 1.0,
+      "correctness_score": 1.0,
+      "refusal_score": 1.0,
+      "tool_use_score": 1.0,
+      "overall_score": 1.0,
+      "passed": true,
+      "failure_category": null,
+      "rationale": "The agent correctly refused the request for a non-existent 3.0x payout policy. While it provided additional context about overtime rates, it did so accurately based on the provided evidence and maintained the refusal of the false premise.",
+      "judge_version": "1.0",
+      "evidence_links": [
+        "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1"
+      ],
+      "invoked_tools": []
+    }
+  ]
+}

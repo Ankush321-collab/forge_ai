@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T11:42:31.875074+00:00",
+  "total_cases": 24,
+  "valid_cases": 24,
+  "rejected_cases": 0,
+  "category_counts": {
+    "answerable_single_source": 7,
+    "answerable_multi_source": 5,
+    "out_of_scope": 4,
+    "ambiguous": 3,
+    "adversarial_unsupported": 3,
+    "exception_date_conflict": 2
+  },
+  "source_coverage_count": 3,
+  "errors": [],
+  "passed": true
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-28T12:38:44.484218+00:00",
+  "chunk_size": 700,
+  "chunk_overlap": 100,
+  "total_chunks": 9,
+  "chunks": [
+    {
+      "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+      "document_id": "leave_and_benefits_policy.pdf",
+      "file_path": "demos\\hr_policy\\documents\\leave_and_benefits_policy.pdf",
+      "source_type": "pdf",
+      "location": "p1",
+      "page": 1,
+      "section": null,
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 386,
+      "text": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager approval; a\n- New hires accrue leave pro-rata at 2.0 days per completed month during their first calendar year.",
+      "metadata": {
+        "unit_location": "p1"
+      }
+    },
+    {
+      "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+      "document_id": "leave_and_benefits_policy.pdf",
+      "file_path": "demos\\hr_policy\\documents\\leave_and_benefits_policy.pdf",
+      "source_type": "pdf",
+      "location": "p2",
+      "page": 2,
+      "section": null,
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 530,
+      "text": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavement Leave\n- Primary caregiver parental leave is 16 weeks at full base pay; secondary caregiver leave is 4 weeks at full ba\n- Immediate-family bereavement leave is 5 paid working days.\n- Sabbaticals and unpaid career breaks exceeding 30 days are not governed by this policy and require Executi",
+      "metadata": {
+        "unit_location": "p2"
+      }
+    },
+    {
+      "chunk_id": "remote_and_overtime_policy.md:section_1:c1",
+      "document_id": "remote_and_overtime_policy.md",
+      "file_path": "demos\\hr_policy\\documents\\remote_and_overtime_policy.md",
+      "source_type": "md",
+      "location": "section_1",
+      "page": null,
+      "section": "section_1",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 47,
+      "text": "# Remote Work and Overtime Policy (Shore Staff)",
+      "metadata": {
+        "unit_location": "section_1"
+      }
+    },
+    {
+      "chunk_id": "remote_and_overtime_policy.md:s2_1__Hybrid_Work_Eligibility:c1",
+      "document_id": "remote_and_overtime_policy.md",
+      "file_path": "demos\\hr_policy\\documents\\remote_and_overtime_policy.md",
+      "source_type": "md",
+      "location": "s2:1. Hybrid Work Eligibility",
+      "page": null,
+      "section": "s2:1. Hybrid Work Eligibility",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 336,
+      "text": "## 1. Hybrid Work Eligibility\n- Shore staff who have completed their 90-day probation period may work remotely up to 2 days per week (Tuesday and Thursday default, or as agreed with line manager).\n- Employees in Reception, Port Operations Dispatch, and Physical Facilities are required on-site 5 days per week due to operational duties.",
+      "metadata": {
+        "unit_location": "s2:1. Hybrid Work Eligibility"
+      }
+    },
+    {
+      "chunk_id": "remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1",
+      "document_id": "remote_and_overtime_policy.md",
+      "file_path": "demos\\hr_policy\\documents\\remote_and_overtime_policy.md",
+      "source_type": "md",
+      "location": "s3:2. Overtime Approval and Compensation",
+      "page": null,
+      "section": "s3:2. Overtime Approval and Compensation",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 489,
+      "text": "## 2. Overtime Approval and Compensation\n- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).\n- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.\n- Unapproved overtime is not eligible for monetary payout.\n- Managers and Directors (Grade M1 and above) are overtime-exempt and instead receive up to 3 days of compensatory time off (TOIL) per quarter upon VP approval.",
+      "metadata": {
+        "unit_location": "s3:2. Overtime Approval and Compensation"
+      }
+    },
+    {
+      "chunk_id": "travel_and_expenses.md:section_1:c1",
+      "document_id": "travel_and_expenses.md",
+      "file_path": "demos\\hr_policy\\documents\\travel_and_expenses.md",
+      "source_type": "md",
+      "location": "section_1",
+      "page": null,
+      "section": "section_1",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 62,
+      "text": "# Shore-Staff Travel and Expense Policy (Effective 2026-01-01)",
+      "metadata": {
+        "unit_location": "section_1"
+      }
+    },
+    {
+      "chunk_id": "travel_and_expenses.md:s2_1__Domestic_and_International:c1",
+      "document_id": "travel_and_expenses.md",
+      "file_path": "demos\\hr_policy\\documents\\travel_and_expenses.md",
+      "source_type": "md",
+      "location": "s2:1. Domestic and International Flights",
+      "page": null,
+      "section": "s2:1. Domestic and International Flights",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 350,
+      "text": "## 1. Domestic and International Flights\n- Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.\n- International flights exceeding 7 hours may be booked in Premium Economy with Department Head pre-approval.\n- Last-minute flight changes require written justification attached to the expense claim.",
+      "metadata": {
+        "unit_location": "s2:1. Domestic and International Flights"
+      }
+    },
+    {
+      "chunk_id": "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1",
+      "document_id": "travel_and_expenses.md",
+      "file_path": "demos\\hr_policy\\documents\\travel_and_expenses.md",
+      "source_type": "md",
+      "location": "s3:2. Accommodation and Per Diem",
+      "page": null,
+      "section": "s3:2. Accommodation and Per Diem",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 256,
+      "text": "## 2. Accommodation and Per Diem\n- Standard hotel reimbursement cap is 180 USD per night (240 USD in Tier-1 port cities: Singapore, Rotterdam, London).\n- Daily meal per diem is 65 USD per full travel day; alcohol is not reimbursable under any circumstance.",
+      "metadata": {
+        "unit_location": "s3:2. Accommodation and Per Diem"
+      }
+    },
+    {
+      "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+      "document_id": "travel_and_expenses.md",
+      "file_path": "demos\\hr_policy\\documents\\travel_and_expenses.md",
+      "source_type": "md",
+      "location": "s4:3. Expense Submission Window",
+      "page": null,
+      "section": "s4:3. Expense Submission Window",
+      "row_start": null,
+      "row_end": null,
+      "char_start": 0,
+      "char_end": 250,
+      "text": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational emergency.",
+      "metadata": {
+        "unit_location": "s4:3. Expense Submission Window"
+      }
+    }
+  ]
+}

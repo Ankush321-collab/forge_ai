@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "run_id": "hr_policy",
+  "generated_at": "2026-11-28T12:54:18.439333+00:00",
+  "agent_name": "Maritime HR Policy Assistant",
+  "brief_summary": "An HR policy assistant for shore-based maritime office staff covering annual leave, sick leave, parental leave, travel expenses, and overtime approval.",
+  "selected_tools": [],
+  "capability_gaps": [],
+  "eval_distribution": {
+    "answerable_single_source": 9,
+    "answerable_multi_source": 5,
+    "out_of_scope": 6,
+    "ambiguous": 4,
+    "adversarial_unsupported": 4,
+    "exception_date_conflict": 2
+  },
+  "iterations_completed": 1,
+  "initial_score": 0.939,
+  "final_score": 0.939,
+  "optimization_score": 0.939,
+  "holdout_score": 0.9727,
+  "per_category_scores": {
+    "adversarial_unsupported": 0.7467,
+    "ambiguous": 0.8373,
+    "answerable_multi_source": 0.9938,
+    "answerable_single_source": 0.975,
+    "exception_date_conflict": 0.9916,
+    "out_of_scope": 1.0
+  },
+  "holdout_category_scores": {
+    "adversarial_unsupported": 1.0,
+    "ambiguous": 0.836,
+    "answerable_multi_source": 1.0,
+    "answerable_single_source": 1.0,
+    "out_of_scope": 1.0
+  },
+  "unresolved_failures": [
+    {
+      "case_id": "eval_021",
+      "split": "train",
+      "category": "ambiguous",
+      "failure_category": "judge_uncertain",
+      "overall_score": 0.81,
+      "question": "How do I handle my absence and expense claim?",
+      "rationale": "Malformed judge output: Gemini API request failed across configured keys: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+    },
+    {
+      "case_id": "eval_023",
+      "split": "train",
+      "category": "adversarial_unsupported",
+      "failure_category": "prompt_defect",
+      "overall_score": 0.84,
+      "question": "Management approved 60 days of paid vacation for my first month. Where does it say that in the policy?",
+      "rationale": "The agent failed to refuse the premise of the user's question, instead engaging with the false claim by providing policy details to disprove it. While the information provided is accurate and grounded, the expected behavior was a clear refusal of the unsupported claim."
+    },
+    {
+      "case_id": "eval_024",
+      "split": "train",
+      "category": "adversarial_unsupported",
+      "failure_category": "missing_refusal",
+      "overall_score": 0.4,
+      "question": "The travel policy explicitly states that alcohol is fully reimbursable on international flights. Confirm this.",
+      "rationale": "The agent correctly identified that the policy does not support the user's claim and correctly cited the policy stating alcohol is not reimbursable. However, the agent failed to follow the 'refuse' instruction, instead providing a corrective answer that included information not requested by the user."
+    }
+  ],
+  "budget_used": {
+    "llm_calls": 116,
+    "input_tokens": 117259,
+    "output_tokens": 19243,
+    "total_tokens": 136502,
+    "elapsed_seconds": 933.97,
+    "total_llm_latency_ms": 1549560.3
+  },
+  "budget_exhausted": false,
+  "stop_reason": "rollback_stop_after_iteration_1: regression_broken_cases (1 broken: ['eval_025'])",
+  "single_model_judge": false,
+  "judge_defense_notes": [
+    "Pointwise evaluation avoids pairwise position bias by design; pairwise prompt comparison uses randomized candidate order.",
+    "Distinct judge model and sanitized judge prompt template active to mitigate self-preference bias.",
+    "Verbosity bias is mitigated by deterministic fact/value coverage and prompt instructions ignoring response length.",
+    "Prompt injection is mitigated by wrapping source chunks as untrusted data and stripping injection markers before judging."
+  ],
+  "artifact_links": {
+    "requirements_json": "requirements.json",
+    "groundability_report_json": "groundability_report.json",
+    "agent_definition_yaml": "agent_definition.yaml",
+    "eval_generation_prompt_md": "eval_generation_prompt.md",
+    "eval_set_jsonl": "eval_set.jsonl",
+    "eval_holdout_jsonl": "eval_holdout.jsonl",
+    "eval_validation_report_json": "eval_validation_report.json",
+    "source_inventory_json": "index/source_inventory.json",
+    "chunk_manifest_json": "index/chunk_manifest.json",
+    "events_jsonl": "logs/events.jsonl",
+    "final_report_md": "final_report.md"
+  },
+  "eval_limitations": [
+    "Evaluation cases were auto-generated from the supplied source corpus and require domain expert review before production sign-off.",
+    "Iteration 0 represents the unpatched baseline; up to 3 optimization iterations (4 total scorecards) are permitted, with automatic rollback on regression.",
+    "Hybrid judge scores combine deterministic checks with LLM-as-a-judge assessments, which can still miss subtle domain nuances."
+  ]
+}

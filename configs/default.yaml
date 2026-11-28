@@ -1,0 +1,25 @@
+provider: gemini
+model: gemini-3.5-flash-lite
+judge_model: gemini-3.1-flash-lite
+embedding_model: gemini-embedding-001
+ollama_base_url: http://localhost:11434
+
+max_questions: 5
+max_iterations: 3
+output_dir: ./runs
+
+retrieval:
+  chunk_size: 700
+  chunk_overlap: 100
+  top_k: 4
+  min_evidence_score: 0.25
+  citation_required: true
+  use_embeddings: true
+  lexical_weight: 0.4
+  vector_weight: 0.6
+
+budget:
+  max_tokens: 250000
+  max_latency_seconds: 600
+  min_score_improvement: 0.02
+  max_llm_calls: 250

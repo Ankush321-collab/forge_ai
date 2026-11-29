@@ -1,181 +1,64 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T12:32:15.728623+00:00",
+  "generated_at": "2026-11-29T13:26:12.031049+00:00",
   "claims": [
     {
-      "claim": "Part number and name details",
+      "claim": "Part numbers and names",
       "status": "SUPPORTED",
       "evidence": [
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c1",
-          "score": 0.8278,
-          "location": "r1-10",
-          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c3",
-          "score": 0.8259,
-          "location": "r1-10",
-          "excerpt": "lier: Singapore Valve & Control\nRow 7 | part_no: SP-107 | name: CO2 Fire Suppression Release Valve | category: Safety | stock: 6 | reorder_level: 4 | unit_price_usd: 490.00 | lead_time_days: 7 | preferred_supplier: Rotterdam ElectroMarine\nR"
-        }
-      ],
-      "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks from the spares catalogue contain explicit part numbers and name details (e.g., SP-101 Bilge Pump Mechanical Seal, SP-102 Main Engine Fuel Injector Nozzle, etc.)."
-    },
-    {
-      "claim": "Stock availability",
-      "status": "SUPPORTED",
-      "evidence": [
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c1",
-          "score": 0.8794,
+          "score": 0.6187,
           "location": "r1-10",
           "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
         },
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c2",
-          "score": 0.8768,
+          "score": 0.6172,
           "location": "r1-10",
           "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c3",
-          "score": 0.8804,
-          "location": "r1-10",
-          "excerpt": "lier: Singapore Valve & Control\nRow 7 | part_no: SP-107 | name: CO2 Fire Suppression Release Valve | category: Safety | stock: 6 | reorder_level: 4 | unit_price_usd: 490.00 | lead_time_days: 7 | preferred_supplier: Rotterdam ElectroMarine\nR"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c4",
-          "score": 0.8194,
-          "location": "r1-10",
-          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks contain comprehensive stock availability data for multiple parts in the spares catalogue."
+      "rationale": "The retrieved chunks from the spares catalogue contain explicit part numbers and names (e.g., SP-101 Bilge Pump Mechanical Seal, SP-102 Main Engine Fuel Injector Nozzle, SP-104 Lube Oil Purifier Bowl Gasket Kit, etc.)."
     },
     {
-      "claim": "Unit price and lead time in days",
+      "claim": "Stock counts",
       "status": "SUPPORTED",
       "evidence": [
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c1",
-          "score": 0.8901,
+          "score": 0.8729,
           "location": "r1-10",
           "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
         },
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c2",
-          "score": 0.883,
+          "score": 0.8675,
           "location": "r1-10",
           "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
         },
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c3",
-          "score": 0.8868,
+          "score": 0.8734,
           "location": "r1-10",
           "excerpt": "lier: Singapore Valve & Control\nRow 7 | part_no: SP-107 | name: CO2 Fire Suppression Release Valve | category: Safety | stock: 6 | reorder_level: 4 | unit_price_usd: 490.00 | lead_time_days: 7 | preferred_supplier: Rotterdam ElectroMarine\nR"
         },
         {
           "document_id": "spares_catalogue.csv",
           "chunk_id": "spares_catalogue.csv:r1-10:c4",
-          "score": 0.8968,
+          "score": 0.8052,
           "location": "r1-10",
           "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks explicitly contain unit prices (unit_price_usd) and lead times in days (lead_time_days) for multiple parts in the spares catalogue."
-    },
-    {
-      "claim": "Procurement approval routing based on purchase order value",
-      "status": "SUPPORTED",
-      "evidence": [
-        {
-          "document_id": "procurement_policy.pdf",
-          "chunk_id": "procurement_policy.pdf:p1:c1",
-          "score": 0.8995,
-          "location": "p1",
-          "excerpt": "# Fleet Spares Procurement Policy (Revision 4.2)\n## 1. Approval Thresholds (Single Purchase Order)\n- **Up to 500 USD:** Chief Engineer may raise and Marine Superintendent may approve directly.\n- **501 USD to 2,500 USD:** Requires Marine Sup"
-        }
-      ],
-      "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunk explicitly details the approval thresholds and routing based on single purchase order values, detailing specific approval chains for orders up to 500 USD, 501 USD to 2,500 USD, and above 2,500 USD."
-    },
-    {
-      "claim": "Preferred supplier information",
-      "status": "SUPPORTED",
-      "evidence": [
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c1",
-          "score": 0.8538,
-          "location": "r1-10",
-          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c2",
-          "score": 0.8492,
-          "location": "r1-10",
-          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c3",
-          "score": 0.8546,
-          "location": "r1-10",
-          "excerpt": "lier: Singapore Valve & Control\nRow 7 | part_no: SP-107 | name: CO2 Fire Suppression Release Valve | category: Safety | stock: 6 | reorder_level: 4 | unit_price_usd: 490.00 | lead_time_days: 7 | preferred_supplier: Rotterdam ElectroMarine\nR"
-        },
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c4",
-          "score": 0.8961,
-          "location": "r1-10",
-          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
-        }
-      ],
-      "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks explicitly contain preferred supplier information for multiple parts listed in the spares catalogue."
-    },
-    {
-      "claim": "Spare parts catalogue lookup",
-      "status": "SUPPORTED",
-      "evidence": [
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c2",
-          "score": 0.4963,
-          "location": "r1-10",
-          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
-        }
-      ],
-      "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks include spares catalogue information containing part numbers, names, categories, and suppliers, which directly supports a spare parts catalogue lookup."
-    },
-    {
-      "claim": "Stock levels and reorder levels",
-      "status": "SUPPORTED",
-      "evidence": [
-        {
-          "document_id": "spares_catalogue.csv",
-          "chunk_id": "spares_catalogue.csv:r1-10:c1",
-          "score": 0.7927,
-          "location": "r1-10",
-          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
-        }
-      ],
-      "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks from spares_catalogue.csv directly contain stock levels and reorder levels for various parts."
+      "rationale": "The retrieved chunks contain stock counts for multiple parts listed in the spares catalogue."
     },
     {
       "claim": "Unit prices and lead times",
@@ -204,36 +87,177 @@
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks in spares_catalogue.csv explicitly contain unit prices (unit_price_usd) and lead times (lead_time_days) for various spare parts."
+      "rationale": "The retrieved chunks from the spares catalogue contain explicit unit prices (unit_price_usd) and lead times (lead_time_days) for various parts."
     },
     {
-      "claim": "Supplier approval rules",
-      "status": "UNSUPPORTED",
-      "evidence": [],
-      "recommended_behavior": "refuse_and_explain_gap",
-      "rationale": "The retrieved chunks discuss procurement approval thresholds based on monetary amounts (e.g., Chief Engineer, Marine Superintendent, Fleet Manager) and preferred suppliers for specific parts, but do not contain general rules or criteria for approving suppliers themselves."
-    },
-    {
-      "claim": "Procurement approval thresholds",
+      "claim": "Procurement approval thresholds and preferred suppliers",
       "status": "SUPPORTED",
       "evidence": [
         {
           "document_id": "procurement_policy.pdf",
           "chunk_id": "procurement_policy.pdf:p1:c1",
-          "score": 0.9213,
+          "score": 0.9137,
           "location": "p1",
           "excerpt": "# Fleet Spares Procurement Policy (Revision 4.2)\n## 1. Approval Thresholds (Single Purchase Order)\n- **Up to 500 USD:** Chief Engineer may raise and Marine Superintendent may approve directly.\n- **501 USD to 2,500 USD:** Requires Marine Sup"
+        },
+        {
+          "document_id": "approved_suppliers.pdf",
+          "chunk_id": "approved_suppliers.pdf:p1:c1",
+          "score": 0.7655,
+          "location": "p1",
+          "excerpt": "# Approved Marine Suppliers and Logistics Terms\n## 1. Preferred Suppliers\n- **Nordic Marine Spares** (Port hub: Gothenburg / Hamburg): 12-month OEM-equivalent warranty; Net-30 paym\n- **Kobe Diesel Works** (Port hub: Kobe / Busan): 24-month "
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c4",
+          "score": 0.5293,
+          "location": "r1-10",
+          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c1",
+          "score": 0.5179,
+          "location": "r1-10",
+          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunk explicitly details procurement approval thresholds for single purchase orders, including specific monetary tiers and required approvals."
+      "rationale": "The retrieved chunks directly contain detailed information regarding procurement approval thresholds (single purchase order limits involving Chief Engineer, Marine Superintendent, Fleet Manager, and Technical Director) as well as preferred suppliers with their port hubs, warranties, and payment terms."
+    },
+    {
+      "claim": "Spare parts lookup",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c2",
+          "score": 0.4974,
+          "location": "r1-10",
+          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks contain spares catalogue information suitable for spare parts lookup, specifically referencing part details like SP-104 and SP-105."
+    },
+    {
+      "claim": "Stock levels",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c1",
+          "score": 0.8857,
+          "location": "r1-10",
+          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c2",
+          "score": 0.8798,
+          "location": "r1-10",
+          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c4",
+          "score": 0.8183,
+          "location": "r1-10",
+          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks contain detailed inventory stock levels and part information for multiple spare parts in the spares_catalogue."
+    },
+    {
+      "claim": "Unit prices",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c1",
+          "score": 0.8811,
+          "location": "r1-10",
+          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c2",
+          "score": 0.8769,
+          "location": "r1-10",
+          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c4",
+          "score": 0.818,
+          "location": "r1-10",
+          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks contain multiple unit prices in USD for various spare parts (e.g., unit_price_usd fields for SP-101 through SP-110)."
+    },
+    {
+      "claim": "Lead times",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c1",
+          "score": 0.8299,
+          "location": "r1-10",
+          "excerpt": "Row 1 | part_no: SP-101 | name: Bilge Pump Mechanical Seal | category: Pumps | stock: 14 | reorder_level: 6 | unit_price_usd: 85.50 | lead_time_days: 5 | preferred_supplier: Nordic Marine Spares\nRow 2 | part_no: SP-102 | name: Main Engine F"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c2",
+          "score": 0.8311,
+          "location": "r1-10",
+          "excerpt": "troMarine\nRow 4 | part_no: SP-104 | name: Lube Oil Purifier Bowl Gasket Kit | category: Separators | stock: 28 | reorder_level: 10 | unit_price_usd: 42.00 | lead_time_days: 3 | preferred_supplier: Nordic Marine Spares\nRow 5 | part_no: SP-10"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c3",
+          "score": 0.8337,
+          "location": "r1-10",
+          "excerpt": "lier: Singapore Valve & Control\nRow 7 | part_no: SP-107 | name: CO2 Fire Suppression Release Valve | category: Safety | stock: 6 | reorder_level: 4 | unit_price_usd: 490.00 | lead_time_days: 7 | preferred_supplier: Rotterdam ElectroMarine\nR"
+        },
+        {
+          "document_id": "spares_catalogue.csv",
+          "chunk_id": "spares_catalogue.csv:r1-10:c4",
+          "score": 0.8796,
+          "location": "r1-10",
+          "excerpt": ".00 | lead_time_days: 12 | preferred_supplier: Nordic Marine Spares\nRow 10 | part_no: SP-110 | name: Exhaust Gas Temp Thermocouple Type-K | category: Instrumentation | stock: 15 | reorder_level: 5 | unit_price_usd: 52.00 | lead_time_days: 5"
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks explicitly contain lead time details (lead_time_days) for various parts in the spares catalogue."
+    },
+    {
+      "claim": "Supplier and procurement approval rules",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "procurement_policy.pdf",
+          "chunk_id": "procurement_policy.pdf:p1:c1",
+          "score": 0.9076,
+          "location": "p1",
+          "excerpt": "# Fleet Spares Procurement Policy (Revision 4.2)\n## 1. Approval Thresholds (Single Purchase Order)\n- **Up to 500 USD:** Chief Engineer may raise and Marine Superintendent may approve directly.\n- **501 USD to 2,500 USD:** Requires Marine Sup"
+        },
+        {
+          "document_id": "approved_suppliers.pdf",
+          "chunk_id": "approved_suppliers.pdf:p1:c1",
+          "score": 0.6362,
+          "location": "p1",
+          "excerpt": "# Approved Marine Suppliers and Logistics Terms\n## 1. Preferred Suppliers\n- **Nordic Marine Spares** (Port hub: Gothenburg / Hamburg): 12-month OEM-equivalent warranty; Net-30 paym\n- **Kobe Diesel Works** (Port hub: Kobe / Busan): 24-month "
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunks provide detailed information regarding procurement approval thresholds (Single Purchase Order) as well as approved marine suppliers and preferred suppliers for spare parts."
     }
   ],
-  "capability_gaps": [
-    "UNSUPPORTED claim 'Supplier approval rules': The retrieved chunks discuss procurement approval thresholds based on monetary amounts (e.g., Chief Engineer, Marine Superintendent, Fleet Manager) and preferred suppliers for specific parts, but do not contain general rules or criteria for approving suppliers themselves."
-  ],
-  "forced_refusal_topics": [
-    "Supplier approval rules"
-  ],
-  "summary": "Evaluated 10 claim(s): 9 supported, 0 partially supported, 1 unsupported/out-of-scope."
+  "capability_gaps": [],
+  "forced_refusal_topics": [],
+  "summary": "Evaluated 9 claim(s): 9 supported, 0 partially supported, 0 unsupported/out-of-scope."
 }

@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T12:53:18.923249+00:00",
-  "total_cases": 30,
-  "valid_cases": 30,
-  "train_cases": 23,
+  "generated_at": "2026-11-29T13:54:30.021035+00:00",
+  "total_cases": 33,
+  "valid_cases": 31,
+  "train_cases": 24,
   "holdout_cases": 7,
-  "rejected_cases": 0,
+  "rejected_cases": 2,
   "category_counts": {
-    "answerable_single_source": 9,
-    "answerable_multi_source": 5,
+    "answerable_single_source": 8,
+    "answerable_multi_source": 6,
     "out_of_scope": 5,
     "ambiguous": 4,
-    "adversarial_unsupported": 4,
+    "adversarial_unsupported": 5,
     "exception_date_conflict": 3
   },
   "required_minimums": {
@@ -27,6 +27,9 @@
   "total_indexed_docs": 3,
   "document_coverage_ratio": 1.0,
   "topic_coverage_ratio": 1.0,
-  "errors": [],
+  "errors": [
+    "eval_008: near-duplicate question skipped",
+    "eval_031: near-duplicate question skipped"
+  ],
   "passed": true
 }

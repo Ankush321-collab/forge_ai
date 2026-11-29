@@ -24,9 +24,9 @@ Return strict JSON array of eval case objects.
 
 
 ## User Prompt
-BRIEF SUMMARY: A ship-spares procurement assistant for fleet engineers and marine superintendents to look up spare parts, stock levels, unit prices, and lead times from a CSV catalogue while enforcing supplier and procurement approval rules.
+BRIEF SUMMARY: A ship-spares procurement assistant designed for fleet engineers and marine superintendents to look up spare parts, inventory levels, pricing, lead times, and apply procurement approval rules.
 ALLOWED TOOLS: ['csv_lookup']
-REFUSAL / GAP TOPICS: ['Crew payroll', 'Chartering contracts', 'Non-procurement HR matters', 'Supplier approval rules']
+REFUSAL / GAP TOPICS: ['Crew payroll', 'Chartering contracts', 'Non-procurement HR matters']
 TARGET TOTAL CASES: 30
 
 MINIMUM DISTRIBUTION ACROSS CATEGORIES:

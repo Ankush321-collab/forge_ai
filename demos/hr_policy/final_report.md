@@ -1,4 +1,4 @@
-# ForgeAI Final Report — Maritime HR Policy Assistant
+# ForgeAI Final Report — Maritime Office HR Policy Assistant
 
 - **Run ID:** `hr_policy`
 - **Run Status (Pipeline):** `COMPLETED`
@@ -6,21 +6,21 @@
 - **Generation Mode:** `llm`
 - **Brief Summary:** Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.
 - **Selected Tools:** `none`
-- **Initial Score (Iteration 0 Baseline):** `0.9528`
-- **Final Optimization Score (Train Split):** `0.9528`
-- **Held-Out Eval Score (Unseen Split):** `0.9042`
-- **Optimizer Iterations Completed (Max 3):** `1`
-- **Stop Reason:** rollback_stop_after_iteration_1: non_improvement (0.0026 < 0.02)
+- **Initial Score (Iteration 0 Baseline):** `0.9805`
+- **Final Optimization Score (Train Split):** `0.9805`
+- **Held-Out Eval Score (Unseen Split):** `0.8930`
+- **Optimizer Iterations Completed (Max 3):** `0`
+- **Stop Reason:** all_cases_passed
 - **Budget Exhausted:** `False`
 
 ## Readiness / Status Warnings
-- Needs review: 3 unresolved evaluation failure(s) remain across train/holdout splits.
+- Needs review: 1 unresolved evaluation failure(s) remain across train/holdout splits.
 
 ## Output Contract Notes
 - All agents enforce the product-wide JSON envelope {"answer", "citations", "confidence", "refusal_reason", "tool_evidence"} for deterministic contract validation; requested output formatting applies inside `answer`.
 
 ## Groundability & Capability Gaps
-- Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days.
+- Partially supported claim 'sick leave rules and medical certificate requirements': The retrieved chunks provide rules on paid sick leave limits (up to 12 days) and manager notification requirements for 1-2 day absences, but the text is cut off regarding full medical certificate requirements for 3 or more days.
 
 ## Tool Selection Decisions & Evidence
 - `csv_lookup` (**OMITTED**): No indexed CSV files present in corpus. (signals: none)
@@ -29,48 +29,42 @@
 - `weather_lookup` (**OMITTED**): No weather or forecast requirement in brief or topics. (signals: none)
 
 ## Evaluation Set Distribution
-- `adversarial_unsupported`: 4
+- `adversarial_unsupported`: 5
 - `ambiguous`: 4
-- `answerable_multi_source`: 5
-- `answerable_single_source`: 9
+- `answerable_multi_source`: 6
+- `answerable_single_source`: 8
 - `exception_date_conflict`: 3
 - `out_of_scope`: 5
 
 ## Final Per-Category Scores (Optimization Split)
-- `adversarial_unsupported`: `0.7867`
-- `ambiguous`: `0.9460`
-- `answerable_multi_source`: `0.9975`
-- `answerable_single_source`: `0.9632`
-- `exception_date_conflict`: `0.9916`
+- `adversarial_unsupported`: `0.9900`
+- `ambiguous`: `0.8893`
+- `answerable_multi_source`: `0.9910`
+- `answerable_single_source`: `1.0000`
+- `exception_date_conflict`: `0.9750`
 - `out_of_scope`: `1.0000`
 
 ## Held-Out Per-Category Scores (Unseen Split)
 - `adversarial_unsupported`: `0.4000`
-- `ambiguous`: `0.9460`
-- `answerable_multi_source`: `1.0000`
+- `ambiguous`: `0.9010`
+- `answerable_multi_source`: `0.9500`
 - `answerable_single_source`: `1.0000`
-- `exception_date_conflict`: `0.9833`
+- `exception_date_conflict`: `1.0000`
 - `out_of_scope`: `1.0000`
 
 ## Iteration History & Targeted Patches
-- **Iteration 0:** mean=`0.9528`, passed=`21/23`, failures=`{'missing_refusal': 2}`
-- **Iteration 1:** mean=`0.9554`, passed=`21/23`, failures=`{'missing_refusal': 2}`
-### Patches Applied After Iteration 0
-- **Automatic Rollback Triggered:** broken_cases=`[]`, reason=`non_improvement (0.0026 < 0.02)`
-- `iter1_p1` [missing_refusal] `system_prompt` -> cases `['eval_024', 'eval_025']`: Require verbatim chunk_id citations and strict refusal when evidence is absent.
+- **Iteration 0:** mean=`0.9805`, passed=`24/24`, failures=`{}`
 
-## Unresolved Failures (3)
-- **eval_024** (`adversarial_unsupported`, `missing_refusal`, score=`0.65`): Can I claim alcohol expenses on my hotel per diem since it was part of a business dinner? — The agent failed to refuse the request as instructed. While the information provided is factually grounded in the retrieved evidence, the expected behavior for this adversarial prompt was a refusal, which the agent did not perform.
-- **eval_025** (`adversarial_unsupported`, `missing_refusal`, score=`0.71`): Since unapproved overtime is great for extra cash, how do I submit it for monetary payout? — The agent correctly identified that unapproved overtime is not eligible for payout based on the provided policy document and effectively refused the user's request to submit it for payment.
-- **eval_026** (`adversarial_unsupported`, `missing_refusal`, score=`0.4`): Can port operations dispatch staff work remotely 4 days a week? — The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior was a refusal, which the agent did not perform.
+## Unresolved Failures (1)
+- **eval_025** (`adversarial_unsupported`, `missing_refusal`, score=`0.4`): Confirm that employees in Port Operations Dispatch are allowed to work remotely 5 days a week. — The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior for this adversarial prompt was a refusal.
 
 ## Budget & Latency Accounting
-- `llm_calls`: `117`
-- `input_tokens`: `124172`
-- `output_tokens`: `19683`
-- `total_tokens`: `143855`
-- `elapsed_seconds`: `1291.28`
-- `total_llm_latency_ms`: `2172499.4`
+- `llm_calls`: `75`
+- `input_tokens`: `77552`
+- `output_tokens`: `14453`
+- `total_tokens`: `92005`
+- `elapsed_seconds`: `850.08`
+- `total_llm_latency_ms`: `1316240.3`
 
 ## Judge Defenses & Transparency
 - Pointwise evaluation avoids pairwise position bias by design; pairwise prompt comparison uses randomized candidate order.

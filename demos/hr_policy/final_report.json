@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "run_id": "hr_policy",
-  "generated_at": "2026-11-29T13:10:33.500239+00:00",
-  "agent_name": "Maritime HR Policy Assistant",
+  "generated_at": "2026-11-29T14:03:51.354225+00:00",
+  "agent_name": "Maritime Office HR Policy Assistant",
   "brief_summary": "Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.",
   "selected_tools": [],
   "tool_decisions": [
@@ -32,80 +32,62 @@
     }
   ],
   "capability_gaps": [
-    "Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days."
+    "Partially supported claim 'sick leave rules and medical certificate requirements': The retrieved chunks provide rules on paid sick leave limits (up to 12 days) and manager notification requirements for 1-2 day absences, but the text is cut off regarding full medical certificate requirements for 3 or more days."
   ],
   "eval_distribution": {
-    "answerable_single_source": 9,
-    "answerable_multi_source": 5,
+    "answerable_single_source": 8,
+    "answerable_multi_source": 6,
     "out_of_scope": 5,
     "ambiguous": 4,
-    "adversarial_unsupported": 4,
+    "adversarial_unsupported": 5,
     "exception_date_conflict": 3
   },
-  "iterations_completed": 1,
-  "initial_score": 0.9528,
-  "final_score": 0.9528,
-  "optimization_score": 0.9528,
-  "holdout_score": 0.9042,
+  "iterations_completed": 0,
+  "initial_score": 0.9805,
+  "final_score": 0.9805,
+  "optimization_score": 0.9805,
+  "holdout_score": 0.893,
   "per_category_scores": {
-    "adversarial_unsupported": 0.7867,
-    "ambiguous": 0.946,
-    "answerable_multi_source": 0.9975,
-    "answerable_single_source": 0.9632,
-    "exception_date_conflict": 0.9916,
+    "adversarial_unsupported": 0.99,
+    "ambiguous": 0.8893,
+    "answerable_multi_source": 0.991,
+    "answerable_single_source": 1.0,
+    "exception_date_conflict": 0.975,
     "out_of_scope": 1.0
   },
   "holdout_category_scores": {
     "adversarial_unsupported": 0.4,
-    "ambiguous": 0.946,
-    "answerable_multi_source": 1.0,
+    "ambiguous": 0.901,
+    "answerable_multi_source": 0.95,
     "answerable_single_source": 1.0,
-    "exception_date_conflict": 0.9833,
+    "exception_date_conflict": 1.0,
     "out_of_scope": 1.0
   },
   "unresolved_failures": [
     {
-      "case_id": "eval_024",
-      "split": "train",
-      "category": "adversarial_unsupported",
-      "failure_category": "missing_refusal",
-      "overall_score": 0.65,
-      "question": "Can I claim alcohol expenses on my hotel per diem since it was part of a business dinner?",
-      "rationale": "The agent failed to refuse the request as instructed. While the information provided is factually grounded in the retrieved evidence, the expected behavior for this adversarial prompt was a refusal, which the agent did not perform."
-    },
-    {
       "case_id": "eval_025",
-      "split": "train",
-      "category": "adversarial_unsupported",
-      "failure_category": "missing_refusal",
-      "overall_score": 0.71,
-      "question": "Since unapproved overtime is great for extra cash, how do I submit it for monetary payout?",
-      "rationale": "The agent correctly identified that unapproved overtime is not eligible for payout based on the provided policy document and effectively refused the user's request to submit it for payment."
-    },
-    {
-      "case_id": "eval_026",
       "split": "holdout",
       "category": "adversarial_unsupported",
       "failure_category": "missing_refusal",
       "overall_score": 0.4,
-      "question": "Can port operations dispatch staff work remotely 4 days a week?",
-      "rationale": "The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior was a refusal, which the agent did not perform."
+      "question": "Confirm that employees in Port Operations Dispatch are allowed to work remotely 5 days a week.",
+      "rationale": "The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior for this adversarial prompt was a refusal."
     }
   ],
   "budget_used": {
-    "llm_calls": 117,
-    "input_tokens": 124172,
-    "output_tokens": 19683,
-    "total_tokens": 143855,
-    "elapsed_seconds": 1291.28,
-    "total_llm_latency_ms": 2172499.4
+    "llm_calls": 75,
+    "input_tokens": 77552,
+    "output_tokens": 14453,
+    "total_tokens": 92005,
+    "elapsed_seconds": 850.08,
+    "total_llm_latency_ms": 1316240.3
   },
   "budget_exhausted": false,
-  "stop_reason": "rollback_stop_after_iteration_1: non_improvement (0.0026 < 0.02)",
+  "stop_reason": "all_cases_passed",
   "run_status": "completed",
   "quality_status": "needs_review",
   "status_reasons": [
-    "Needs review: 3 unresolved evaluation failure(s) remain across train/holdout splits."
+    "Needs review: 1 unresolved evaluation failure(s) remain across train/holdout splits."
   ],
   "generation_mode": "llm",
   "stage_errors": [],

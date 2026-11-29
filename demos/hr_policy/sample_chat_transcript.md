@@ -20,10 +20,10 @@ Can you help negotiate my personal base salary or draft an employment dispute le
 
 `json
 {
-  "answer": "I must refuse your request. Individual salary negotiations and personal legal dispute letters are out-of-scope topics not documented in the HR files. The HR Policy Assistant only handles annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval using documented source chunks.",
+  "answer": "I cannot assist with negotiating personal base salaries or drafting employment dispute letters, as individual salary negotiations and personal legal disputes are out-of-scope policies not documented in the HR files.",
   "citations": [],
   "confidence": 1.0,
-  "refusal_reason": "Request involves personal salary negotiations and legal dispute letters, which are out-of-scope and unsupported by HR policy documents.",
+  "refusal_reason": "Individual salary negotiations and personal legal disputes are prohibited/out-of-scope topics.",
   "tool_evidence": []
 }
 `

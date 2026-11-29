@@ -720,3 +720,58 @@ def test_streamlit_ui_renders_and_runs_dry_build(tmp_path: Path) -> None:
     assert any("INCOMPLETE" in w.value and "NOT_EVALUATED" in w.value for w in at.warning)
     assert (tmp_path / "ui_out" / "agent_definition.yaml").is_file()
 
+
+def test_streamlit_deployment_helpers_and_entrypoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("streamlit")
+    import os
+    from types import SimpleNamespace
+
+    from streamlit.testing.v1 import AppTest
+
+    from forgeai.ui import _save_uploaded_files, _sync_streamlit_secrets
+
+    # 1. Secret sync populates missing keys without clobbering existing ones
+    monkeypatch.setenv("GEMINI_API_KEY", "already-set")
+    monkeypatch.delenv("GEMINI_API_KEY_BACKUP", raising=False)
+    fake_st = SimpleNamespace(
+        secrets={
+            "GEMINI_API_KEY": "should-not-overwrite",
+            "GEMINI_API_KEY_BACKUP": "from-secrets",
+            "NESTED": {"ignored": "dict"},
+        }
+    )
+    _sync_streamlit_secrets(fake_st)
+
+    assert os.environ["GEMINI_API_KEY"] == "already-set"
+    assert os.environ["GEMINI_API_KEY_BACKUP"] == "from-secrets"
+
+    # 2. Uploaded files sanitize path traversal and replace stale files
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir()
+    (upload_dir / "stale.txt").write_text("old", encoding="utf-8")
+
+    class _FakeUpload:
+        def __init__(self, name: str, data: bytes) -> None:
+            self.name = name
+            self._data = data
+
+        def getvalue(self) -> bytes:
+            return self._data
+
+    saved_dir = _save_uploaded_files(
+        [_FakeUpload("../../policy.md", b"# Policy\nLeave is 20 days.")],
+        upload_dir,
+    )
+    assert not (saved_dir / "stale.txt").exists()
+    assert (saved_dir / "policy.md").read_text(encoding="utf-8") == "# Policy\nLeave is 20 days."
+
+    # 3. Root streamlit_app.py renders cleanly without exceptions
+    entry_path = Path(__file__).resolve().parents[2] / "streamlit_app.py"
+    at = AppTest.from_file(str(entry_path), default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert any("ForgeAI" in t.value for t in at.title)
+
+

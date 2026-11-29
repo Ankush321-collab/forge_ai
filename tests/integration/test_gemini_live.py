@@ -11,12 +11,13 @@ from forgeai.llm import GeminiProvider
 @pytest.mark.live
 def test_gemini_live_generate_and_embed() -> None:
     cfg = load_config()
-    if not cfg.gemini_api_key:
+    if not any((cfg.gemini_api_key, cfg.gemini_api_key_backup, cfg.gemini_api_key_backup2)):
         pytest.skip("GEMINI_API_KEY not configured")
 
     provider = GeminiProvider(
-        api_key=cfg.gemini_api_key,
+        api_key=cfg.gemini_api_key or cfg.gemini_api_key_backup or cfg.gemini_api_key_backup2 or "",
         backup_api_key=cfg.gemini_api_key_backup,
+        backup_api_key_2=cfg.gemini_api_key_backup2,
         default_model=cfg.model,
         default_embedding_model=cfg.embedding_model,
     )

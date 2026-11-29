@@ -157,25 +157,52 @@ class GeminiProvider(LLMProvider):
         self,
         api_key: str,
         backup_api_key: str | None = None,
+        backup_api_key_2: str | None = None,
+        extra_api_keys: list[str] | None = None,
         default_model: str = "gemini-3.5-flash",
         default_embedding_model: str = "gemini-embedding-001",
         timeout: float = 60.0,
         tracker: BudgetTracker | None = None,
     ) -> None:
-        if not api_key:
-            raise ValueError("GeminiProvider requires a non-empty api_key")
-        self.api_keys = [api_key] + ([backup_api_key] if backup_api_key else [])
+        candidates = [api_key, backup_api_key, backup_api_key_2, *(extra_api_keys or [])]
+        deduped: list[str] = []
+        for k in candidates:
+            if k and k.strip() and k.strip() not in deduped:
+                deduped.append(k.strip())
+        if not deduped:
+            raise ValueError("GeminiProvider requires at least one non-empty api_key")
+        self.api_keys = deduped
         self.default_model = default_model
         self.default_embedding_model = default_embedding_model
         self.timeout = timeout
         self.tracker = tracker
+        self._key_lock = threading.Lock()
+        self._cooldowns: dict[tuple[str, str], float] = {}
+
+    def _ordered_keys_for_path(self, path: str) -> list[str]:
+        """Return keys in strict priority (primary -> backup -> backup2), placing cooled keys last."""
+        if len(self.api_keys) <= 1:
+            return list(self.api_keys)
+        now = time.monotonic()
+        with self._key_lock:
+            active = [k for k in self.api_keys if self._cooldowns.get((k, path), 0.0) <= now]
+            cooled = [k for k in self.api_keys if self._cooldowns.get((k, path), 0.0) > now]
+        return active + cooled
+
+    def _mark_cooldown(self, key: str, path: str, seconds: float) -> None:
+        with self._key_lock:
+            self._cooldowns[(key, path)] = max(
+                self._cooldowns.get((key, path), 0.0),
+                time.monotonic() + seconds,
+            )
 
     def _post_with_failover(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         last_exc: Exception | None = None
-        for idx, key in enumerate(self.api_keys):
-            url = f"{self.BASE_URL}/{path}"
-            current_payload = dict(payload)
-            for attempt in range(3):
+        for round_idx in range(3):
+            ordered_keys = self._ordered_keys_for_path(path)
+            for idx, key in enumerate(ordered_keys):
+                url = f"{self.BASE_URL}/{path}"
+                current_payload = dict(payload)
                 req_timeout = self.tracker.effective_timeout(self.timeout) if self.tracker else self.timeout
                 try:
                     with httpx.Client(timeout=req_timeout) as client:
@@ -193,10 +220,30 @@ class GeminiProvider(LLMProvider):
                             new_gen = dict(gen_cfg)
                             new_gen.pop("thinkingConfig", None)
                             current_payload = {**current_payload, "generationConfig": new_gen}
-                            continue
-                    if resp.status_code in (429, 500, 502, 503, 504):
+                            with httpx.Client(timeout=req_timeout) as client:
+                                resp = client.post(
+                                    url,
+                                    json=current_payload,
+                                    headers={
+                                        "Content-Type": "application/json",
+                                        "x-goog-api-key": key,
+                                    },
+                                )
+                    if resp.status_code in (401, 403, 429, 500, 502, 503, 504):
                         last_exc = RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
-                        backoff = 3.0 * (attempt + 1)
+                        body_low = resp.text.lower()
+                        if resp.status_code in (401, 403) or (
+                            resp.status_code == 429 and ("per day" in body_low or "free_tier_requests" in body_low)
+                        ):
+                            self._mark_cooldown(key, path, 600.0)
+                        elif resp.status_code == 429:
+                            self._mark_cooldown(key, path, 30.0)
+                        else:
+                            self._mark_cooldown(key, path, 10.0)
+                        # Strictly fail over in priority order (primary -> backup -> backup2) before sleeping
+                        if idx < len(ordered_keys) - 1:
+                            continue
+                        backoff = 3.0 * (round_idx + 1)
                         if self.tracker:
                             self.tracker.sleep_with_deadline(backoff)
                         else:
@@ -212,9 +259,9 @@ class GeminiProvider(LLMProvider):
                     raise
                 except (httpx.HTTPError, ValueError, RuntimeError) as exc:
                     last_exc = exc
-                    backoff = 1.5 * (attempt + 1) if isinstance(exc, httpx.TransportError) else 0.5
-                    if idx < len(self.api_keys) - 1 and not isinstance(exc, httpx.TransportError):
-                        break
+                    if idx < len(ordered_keys) - 1 and not isinstance(exc, httpx.TransportError):
+                        continue
+                    backoff = 1.5 * (round_idx + 1) if isinstance(exc, httpx.TransportError) else 0.5
                     if self.tracker:
                         self.tracker.sleep_with_deadline(backoff)
                     else:
@@ -241,7 +288,7 @@ class GeminiProvider(LLMProvider):
         }
         if json_mode:
             gen_cfg["responseMimeType"] = "application/json"
-            if "3.5-flash-lite" not in target_model:
+            if "3.5-flash-lite" not in target_model and "gemma" not in target_model.lower():
                 gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 
         payload: dict[str, Any] = {
@@ -259,7 +306,9 @@ class GeminiProvider(LLMProvider):
         text = ""
         if candidates:
             parts = candidates[0].get("content", {}).get("parts", [])
-            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+            answer_parts = [p for p in parts if isinstance(p, dict) and not p.get("thought")]
+            chosen_parts = answer_parts or [p for p in parts if isinstance(p, dict)]
+            text = "".join(p.get("text", "") for p in chosen_parts).strip()
 
         usage = data.get("usageMetadata") or {}
         resp = LLMResponse(
@@ -468,11 +517,17 @@ def create_provider(config: ForgeAIConfig, tracker: BudgetTracker | None = None)
             tracker=tracker,
         )
     if config.provider == "gemini":
-        if not config.gemini_api_key:
-            raise ValueError("GEMINI_API_KEY is required when provider='gemini'")
+        keys = [
+            k
+            for k in (config.gemini_api_key, config.gemini_api_key_backup, config.gemini_api_key_backup2)
+            if k
+        ]
+        if not keys:
+            raise ValueError("GEMINI_API_KEY (or backup key) is required when provider='gemini'")
         return GeminiProvider(
-            api_key=config.gemini_api_key,
-            backup_api_key=config.gemini_api_key_backup,
+            api_key=keys[0],
+            backup_api_key=keys[1] if len(keys) > 1 else None,
+            backup_api_key_2=keys[2] if len(keys) > 2 else None,
             default_model=config.model,
             default_embedding_model=config.embedding_model,
             tracker=tracker,

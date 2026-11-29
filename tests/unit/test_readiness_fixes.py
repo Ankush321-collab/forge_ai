@@ -615,3 +615,108 @@ def test_run_status_separated_from_quality_status(tmp_path: Path) -> None:
     assert rep_pass.run_status == "completed"
     assert rep_pass.quality_status == "passed"
 
+
+def test_gemini_ordered_three_key_failover(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import httpx
+
+    from forgeai.llm import GeminiProvider, create_provider
+
+    seen_keys: list[str] = []
+    sleeps: list[float] = []
+
+    class FakeResp:
+        def __init__(self, code: int, body: dict[str, object]) -> None:
+            self.status_code = code
+            self._body = body
+            self.text = json.dumps(body)
+
+        def json(self) -> dict[str, object]:
+            return self._body
+
+    class FakeClient:
+        def __init__(self, timeout: float = 60.0) -> None:
+            pass
+
+        def __enter__(self) -> FakeClient:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def post(self, url: str, json: object = None, headers: dict[str, str] | None = None) -> FakeResp:
+            key = (headers or {}).get("x-goog-api-key", "")
+            seen_keys.append(key)
+            if key == "key_primary":
+                return FakeResp(429, {"error": {"code": 429, "message": "free_tier_requests limit exceeded"}})
+            if key == "key_backup":
+                return FakeResp(503, {"error": {"code": 503}})
+            return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "OK_FROM_BACKUP2"}]}}]})
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    monkeypatch.setattr("forgeai.llm.time.sleep", lambda s: sleeps.append(s))
+
+    prov = GeminiProvider(
+        api_key="key_primary",
+        backup_api_key="key_backup",
+        backup_api_key_2="key_backup2",
+    )
+    resp = prov.generate("Ping")
+    assert resp.text == "OK_FROM_BACKUP2"
+    assert seen_keys == ["key_primary", "key_backup", "key_backup2"]
+    assert sleeps == []
+
+    # Second call skips cooled-down key_primary and key_backup directly to key_backup2
+    seen_keys.clear()
+    resp2 = prov.generate("Ping 2")
+    assert resp2.text == "OK_FROM_BACKUP2"
+    assert seen_keys[0] == "key_backup2"
+
+    # Verify load_config + create_provider wires GEMINI_API_KEY -> BACKUP -> BACKUP2 in order
+    monkeypatch.setenv("GEMINI_API_KEY", "env_k1")
+    monkeypatch.setenv("GEMINI_API_KEY_BACKUP", "env_k2")
+    monkeypatch.setenv("GEMINI_API_KEY_BACKUP2", "env_k3")
+    cfg_file = tmp_path / "gcfg.yaml"
+    cfg_file.write_text("provider: gemini\n", encoding="utf-8")
+    loaded = load_config(config_path=cfg_file)
+    wired = create_provider(loaded)
+    assert isinstance(wired, GeminiProvider)
+    assert wired.api_keys == ["env_k1", "env_k2", "env_k3"]
+
+
+def test_prompt_resources_match_workspace_prompts() -> None:
+    assert (
+        Path("prompts/eval_generator.md").read_text(encoding="utf-8")
+        == Path("forgeai/resources/prompts/eval_generator.md").read_text(encoding="utf-8")
+    )
+
+
+def test_streamlit_ui_renders_and_runs_dry_build(tmp_path: Path) -> None:
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    ui_path = Path(__file__).resolve().parents[2] / "forgeai" / "ui.py"
+    at = AppTest.from_file(str(ui_path), default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert any("ForgeAI" in t.value for t in at.title)
+    assert len(at.tabs) == 3
+    assert len(at.markdown) >= 1  # Committed demo report renders cleanly in Demos tab
+
+    # Verify Dry Run defaults to False, then run dry-run build against an isolated corpus
+    dry_checkbox = [c for c in at.checkbox if "Dry Run" in c.label][0]
+    assert dry_checkbox.value is False
+    dry_checkbox.set_value(True)
+
+    # Set brief, documents dir, and isolated tmp output dir
+    at.text_area[0].set_value("Answer HR policy questions cleanly.")
+    docs = tmp_path / "ui_docs"
+    docs.mkdir()
+    (docs / "policy.md").write_text("# Leave\nShore staff receive 24 days annual leave.", encoding="utf-8")
+    at.text_input[0].set_value(str(docs))
+    at.text_input[1].set_value(str(tmp_path / "ui_out"))
+    at.button[0].click().run()
+
+    assert not at.exception
+    assert any("INCOMPLETE" in w.value and "NOT_EVALUATED" in w.value for w in at.warning)
+    assert (tmp_path / "ui_out" / "agent_definition.yaml").is_file()
+

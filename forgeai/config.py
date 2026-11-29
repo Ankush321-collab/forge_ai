@@ -54,6 +54,7 @@ class ForgeAIConfig(BaseModel):
     ollama_base_url: str = "http://localhost:11434"
     gemini_api_key: str | None = None
     gemini_api_key_backup: str | None = None
+    gemini_api_key_backup2: str | None = None
 
     max_questions: int = Field(default=5, ge=0, le=5)
     max_iterations: int = Field(default=3, ge=0, le=3)
@@ -108,6 +109,7 @@ def load_config(
     for key, env_name in (
         ("gemini_api_key", "GEMINI_API_KEY"),
         ("gemini_api_key_backup", "GEMINI_API_KEY_BACKUP"),
+        ("gemini_api_key_backup2", "GEMINI_API_KEY_BACKUP2"),
     ):
         val = os.getenv(env_name)
         if val:

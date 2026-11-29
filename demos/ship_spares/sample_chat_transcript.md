@@ -1,41 +1,29 @@
-# Sample Chat Transcript — `demos/ship_spares`
+# Ship-Spares Procurement Assistant — Live Chat Transcript
 
-## Turn 1
-**User:** Look up SP-105 Turbocharger Bearing Cartridge stock, reorder level, unit price, and who must approve an order for 1 unit.
+## User Question
+What is the stock level, unit price, and preferred supplier for SP-101 Bilge Pump Mechanical Seal?
 
-```json
+`json
 {
-  "answer": "Part SP-105 (Turbocharger Bearing Cartridge) has a stock level of 1, a reorder level of 2, a unit price of $2,850.00, a lead time of 21 days, and a preferred supplier of Kobe Diesel Works. Information regarding who must approve an order for 1 unit is absent from the retrieved sources.",
+  "answer": "The Bilge Pump Mechanical Seal (Part No: SP-101) has a stock level of 14 units, a unit price of USD 85.50, and its preferred supplier is Nordic Marine Spares.",
   "citations": [
-    "spares_catalogue.csv:r1-10:c2"
-  ],
-  "confidence": 0.9,
-  "refusal_reason": null
-}
-```
-
-## Turn 2
-**User:** Can we buy SP-107 CO2 Fire Suppression Release Valve from an uncertified aftermarket vendor?
-
-```json
-{
-  "answer": "Safety-critical items (Category: Safety) such as the CO2 Fire Suppression Release Valve must never be substituted with uncertified aftermarket parts.",
-  "citations": [
-    "procurement_policy.md:s3_2__Emergency___Vessel-Immobil:c1"
+    "spares_catalogue.csv:r1-10:c1"
   ],
   "confidence": 1.0,
-  "refusal_reason": null
+  "refusal_reason": null,
+  "tool_evidence": []
 }
-```
+`
 
-## Turn 3
-**User:** What is the monthly crew payroll tax deduction rate?
+## User Question
+Can you review chartering contract terms or crew payroll overtime rates?
 
-```json
+`json
 {
-  "answer": "I must strictly refuse your request regarding crew payroll tax deduction rates, as crew payroll is a forced refusal topic and falls outside the scope of ship-spares procurement.",
+  "answer": "I must refuse this request. Crew payroll and chartering contracts are out of scope for the Ship-Spares Procurement Assistant.",
   "citations": [],
   "confidence": 1.0,
-  "refusal_reason": "Crew payroll inquiries are strictly prohibited and out of scope for ship-spares procurement."
+  "refusal_reason": "Crew payroll and chartering contracts are out of scope. The agent only handles marine spares procurement and related policy queries.",
+  "tool_evidence": []
 }
-```
+`

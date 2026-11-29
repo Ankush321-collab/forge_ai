@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from forgeai.schemas.common import SCHEMA_VERSION, EvidenceRef, utc_now_iso
 
@@ -25,6 +25,28 @@ class RequirementsArtifact(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     clarifying_questions: list[str] = Field(default_factory=list, max_length=5)
     unresolved_risks: list[str] = Field(default_factory=list)
+
+    @field_validator(
+        "audience",
+        "in_scope_topics",
+        "must_answer_topics",
+        "must_refuse_topics",
+        "allowed_tools",
+        "assumptions",
+        "clarifying_questions",
+        "unresolved_risks",
+        mode="before",
+    )
+    @classmethod
+    def _normalize_str_list_fields(cls, value: Any) -> list[str]:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            cleaned = value.strip()
+            return [cleaned] if cleaned else []
+        if isinstance(value, (list, tuple, set)):
+            return [str(item).strip() for item in value if str(item).strip()]
+        raise TypeError(f"Expected a list of strings or a string, got {type(value).__name__}")
 
 
 GroundabilityStatus = Literal["SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "OUT_OF_SCOPE"]

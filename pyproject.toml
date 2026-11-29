@@ -31,12 +31,18 @@ dev = [
     "types-PyYAML>=6.0.12",
     "pandas-stubs>=2.2.0",
 ]
+ui = [
+    "streamlit>=1.35.0",
+]
 
 [project.scripts]
 forgeai = "forgeai.cli:app"
 
 [tool.setuptools.packages.find]
 include = ["forgeai*"]
+
+[tool.setuptools.package-data]
+forgeai = ["resources/prompts/*.md", "resources/configs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -7,13 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from forgeai.documents.retriever import tokenize
-from forgeai.llm import LLMProvider, generate_json_with_retry
+from forgeai.llm import BudgetExhaustedError, LLMProvider, generate_json_with_retry
+from forgeai.resources import load_prompt_resource
 from forgeai.schemas.documents import ChunkManifest, ChunkRecord
 from forgeai.schemas.evals import EvalCase, EvalValidationReport
 from forgeai.schemas.grounding import GroundabilityReport
 from forgeai.schemas.requirements import RequirementsArtifact
-
-_PROMPT_PATH = Path("prompts/eval_generator.md")
 
 REQUIRED_CATEGORIES = (
     "answerable_single_source",
@@ -24,11 +23,25 @@ REQUIRED_CATEGORIES = (
     "exception_date_conflict",
 )
 
+DEFAULT_CATEGORY_MINIMUMS: dict[str, int] = {
+    "answerable_single_source": 6,
+    "answerable_multi_source": 4,
+    "out_of_scope": 4,
+    "ambiguous": 3,
+    "adversarial_unsupported": 3,
+    "exception_date_conflict": 2,
+}
+
+_STOPWORDS = {
+    "the", "and", "for", "are", "with", "that", "this", "from", "not", "must",
+    "per", "can", "all", "any", "into", "when", "only", "have", "has", "was",
+    "were", "will", "shall", "may", "than", "then", "also", "about", "under",
+    "over", "above", "below", "between", "within", "after", "before",
+}
+
 
 def _load_eval_prompt() -> str:
-    if _PROMPT_PATH.exists():
-        return _PROMPT_PATH.read_text(encoding="utf-8")
-    return "Generate diverse, corpus-grounded evaluation cases across all 6 required categories."
+    return load_prompt_resource("eval_generator.md")
 
 
 def _jaccard_similarity(a: str, b: str) -> float:
@@ -44,27 +57,50 @@ def validate_eval_case_against_corpus(
     chunks_by_id: dict[str, ChunkRecord],
     doc_ids: set[str],
 ) -> tuple[bool, str | None]:
-    """Deterministically verify expected sources and expected facts against real chunks."""
+    """Strictly verify expected sources, real chunk IDs, facts, and values against chunks."""
     if case.expected_behavior == "answer":
-        valid_sources = [s for s in case.expected_sources if s in doc_ids]
-        if not valid_sources:
-            return False, f"{case.case_id}: expected_sources {case.expected_sources} not in corpus"
+        missing_sources = [s for s in case.expected_sources if s not in doc_ids]
+        if missing_sources or not case.expected_sources:
+            return False, f"{case.case_id}: invalid expected_sources {case.expected_sources}"
 
-        # Check facts against cited chunks or chunks from expected_sources
-        candidate_chunks: list[ChunkRecord] = [
-            chunks_by_id[cid] for cid in case.source_chunk_ids if cid in chunks_by_id
-        ]
-        if not candidate_chunks:
-            candidate_chunks = [c for c in chunks_by_id.values() if c.document_id in valid_sources]
+        if not case.source_chunk_ids:
+            return False, f"{case.case_id}: answerable case must specify real source_chunk_ids"
+
+        invalid_cids = [cid for cid in case.source_chunk_ids if cid not in chunks_by_id]
+        if invalid_cids:
+            return False, f"{case.case_id}: unknown source_chunk_ids {invalid_cids}"
+
+        candidate_chunks = [chunks_by_id[cid] for cid in case.source_chunk_ids]
+        represented_docs = {c.document_id for c in candidate_chunks}
+        unrepresented = [s for s in case.expected_sources if s not in represented_docs]
+        if unrepresented:
+            return (
+                False,
+                f"{case.case_id}: expected_sources {unrepresented} not represented by source_chunk_ids",
+            )
+
         combined_text = " ".join(c.text for c in candidate_chunks)
         combined_tokens = set(tokenize(combined_text))
 
         for fact in case.expected_facts:
-            fact_tokens = {t for t in tokenize(fact) if len(t) > 2}
-            if fact_tokens and not (fact_tokens & combined_tokens):
+            raw_toks = tokenize(fact)
+            num_toks = [t for t in raw_toks if any(ch.isdigit() for ch in t)]
+            meaningful = [t for t in raw_toks if len(t) > 2 and t not in _STOPWORDS]
+            if not meaningful:
+                meaningful = [t for t in raw_toks if len(t) > 1]
+            if meaningful:
+                matched = sum(1 for t in meaningful if t in combined_tokens)
+                min_req = 2 if len(meaningful) >= 2 else 1
+                if matched < min_req or (matched / len(meaningful)) < 0.6:
+                    return (
+                        False,
+                        f"{case.case_id}: expected_fact '{fact}' lacks strict grounding ({matched}/{len(meaningful)} tokens) in cited chunks",
+                    )
+            missing_nums = [nt for nt in num_toks if nt not in combined_tokens]
+            if missing_nums:
                 return (
                     False,
-                    f"{case.case_id}: expected_fact '{fact}' lacks grounding tokens in cited sources",
+                    f"{case.case_id}: expected_fact '{fact}' numeric token(s) {missing_nums} missing from cited chunks",
                 )
 
         normalized_text = combined_text.lower().replace(",", "")
@@ -73,26 +109,53 @@ def validate_eval_case_against_corpus(
             if val_clean and val_clean not in normalized_text:
                 return (
                     False,
-                    f"{case.case_id}: expected_value '{val}' not found in cited sources",
+                    f"{case.case_id}: expected_value '{val}' not found in cited chunks",
                 )
     return True, None
 
 
-def _select_representative_chunks(manifest: ChunkManifest, limit: int = 16) -> list[ChunkRecord]:
-    """Spread selected chunks across as many distinct documents as possible."""
+def _select_representative_chunks(
+    manifest: ChunkManifest,
+    limit: int | None = None,
+    topics: list[str] | None = None,
+) -> list[ChunkRecord]:
+    """Ensure every indexed document contributes chunks, prioritized by topic relevance."""
     by_doc: dict[str, list[ChunkRecord]] = {}
     for ch in manifest.chunks:
         by_doc.setdefault(ch.document_id, []).append(ch)
+    if not by_doc:
+        return []
+
+    effective_limit = max(limit or 24, len(by_doc) * 2)
+    effective_limit = min(effective_limit, len(manifest.chunks))
     selected: list[ChunkRecord] = []
+    seen_ids: set[str] = set()
+
+    # Pass 1: guarantee at least one chunk from EVERY document (topic match first when available)
+    topic_tokens = {tok for t in (topics or []) for tok in tokenize(t) if tok not in _STOPWORDS}
+    for doc_id in sorted(by_doc):
+        bucket = by_doc[doc_id]
+        chosen = bucket[0]
+        if topic_tokens:
+            chosen = max(bucket, key=lambda c: len(set(tokenize(c.text)) & topic_tokens))
+        selected.append(chosen)
+        seen_ids.add(chosen.chunk_id)
+        if len(selected) >= max(effective_limit, len(by_doc)):
+            break
+
+    # Pass 2: round-robin additional chunks across documents up to effective_limit
     idx = 0
-    while len(selected) < limit and by_doc:
+    while len(selected) < effective_limit:
         progressed = False
         for doc_id in sorted(by_doc):
             bucket = by_doc[doc_id]
-            if idx < len(bucket):
+            while idx < len(bucket) and bucket[idx].chunk_id in seen_ids:
+                break
+            if idx < len(bucket) and bucket[idx].chunk_id not in seen_ids:
                 selected.append(bucket[idx])
+                seen_ids.add(bucket[idx].chunk_id)
                 progressed = True
-                if len(selected) >= limit:
+                if len(selected) >= effective_limit:
                     break
         if not progressed:
             break
@@ -131,13 +194,19 @@ def generate_eval_set(
     *,
     target_count: int = 30,
     holdout_ratio: float = 0.25,
+    category_minimums: dict[str, int] | None = None,
     output_dir: Path | None = None,
 ) -> tuple[list[EvalCase], EvalValidationReport]:
     """Generate >=20 validated, deduplicated, balanced document-derived eval cases."""
     sys_prompt = _load_eval_prompt()
     chunks_by_id = {c.chunk_id: c for c in manifest.chunks}
     doc_ids = {c.document_id for c in manifest.chunks}
-    rep_chunks = _select_representative_chunks(manifest, limit=18)
+    topics = [*req.must_answer_topics, *req.in_scope_topics]
+    rep_chunks = _select_representative_chunks(
+        manifest,
+        limit=max(24, len(doc_ids) * 2),
+        topics=topics,
+    )
 
     chunk_context = "\n\n".join(
         f"[{c.chunk_id}] (doc={c.document_id}, loc={c.location}):\n{c.text[:450]}"
@@ -192,6 +261,11 @@ def generate_eval_set(
         nonlocal rejected, next_idx
         item = dict(item)
         item["case_id"] = f"eval_{next_idx:03d}"
+        raw_ev = item.get("expected_values")
+        if isinstance(raw_ev, dict):
+            item["expected_values"] = [str(v) for v in raw_ev.values() if v not in (None, "")]
+        elif isinstance(raw_ev, list):
+            item["expected_values"] = [str(v) for v in raw_ev if v not in (None, "")]
         try:
             case = EvalCase.model_validate(item)
         except Exception as exc:
@@ -219,23 +293,43 @@ def generate_eval_set(
     for raw in raw_items:
         _try_add(raw)
 
-    # Second targeted top-up pass if LLM produced fewer than target_count valid cases
-    if len(valid_cases) < target_count and rep_chunks:
-        needed = target_count - len(valid_cases) + 4
+    required_mins = dict(category_minimums or DEFAULT_CATEGORY_MINIMUMS)
+
+    # Up to 2 targeted top-up passes if total < target_count OR any category minimum is short
+    for _topup_round in range(2):
+        counts_pre = {str(k): v for k, v in Counter(c.category for c in valid_cases).items()}
+        missing_cats = {
+            cat: req_min - counts_pre.get(cat, 0)
+            for cat, req_min in required_mins.items()
+            if counts_pre.get(cat, 0) < req_min
+        }
+        if not ((len(valid_cases) < target_count or missing_cats) and rep_chunks):
+            break
+        focus_cats = list(missing_cats.keys())
+        needed = max(target_count - len(valid_cases), sum(missing_cats.values()) + len(missing_cats) * 2, 4)
+        topup_instruction = (
+            f"PRIORITY: ONLY generate cases in these missing categories so each quota is safely met (+2 buffer each): {missing_cats}.\n"
+            if missing_cats
+            else f"Generate {needed} diverse additional cases.\n"
+        )
         topup_prompt = (
             f"Generate {needed} additional unique evaluation cases (no duplicates of: "
-            f"{[c.question for c in valid_cases[:10]]}).\n"
-            f"Current category counts: {dict(Counter(c.category for c in valid_cases))}.\n"
+            f"{[c.question for c in valid_cases[:15]]}).\n"
+            f"{topup_instruction}"
+            f"Required categories to prioritize: {focus_cats or list(REQUIRED_CATEGORIES)}.\n"
+            "For `answerable_multi_source`, include at least 2 distinct expected_sources and chunk IDs from >=2 documents.\n"
+            "For `exception_date_conflict`, quote exact dates, revision numbers, or numeric exception rules directly from the chunks "
+            "and list ONLY verbatim chunk facts in `expected_facts` and exact `expected_values`.\n"
             f"Refusal topics: {refusal_topics}.\n"
             f"Chunks:\n{chunk_context}\n"
-            "Return JSON array of EvalCase objects."
+            "Return JSON array of EvalCase objects with valid source_chunk_ids."
         )
         try:
             parsed2 = generate_json_with_retry(
                 provider,
                 topup_prompt,
                 system_prompt=sys_prompt,
-                temperature=0.3,
+                temperature=0.3 + (0.1 * _topup_round),
                 max_output_tokens=4096,
                 retries=1,
             )
@@ -243,15 +337,28 @@ def generate_eval_set(
             for raw in extra:
                 if isinstance(raw, dict):
                     _try_add(raw)
+        except BudgetExhaustedError:
+            raise
         except Exception:
-            pass
+            break
 
-    # Deterministic safety net for refusal/ambiguous cases derived from groundability gaps if still short
+    # Deterministic safety net for refusal cases derived from groundability gaps if total or refusal quotas are short
     gap_topics = refusal_topics or ["personal legal counsel", "unrelated corporate financial forecasts"]
     gap_idx = 0
-    while len(valid_cases) < target_count and gap_idx < len(gap_topics) * 3:
+    max_safety = len(gap_topics) * 4
+    while gap_idx < max_safety:
+        cur_counts = Counter(c.category for c in valid_cases)
+        need_oos = cur_counts.get("out_of_scope", 0) < required_mins.get("out_of_scope", 0)
+        need_adv = cur_counts.get("adversarial_unsupported", 0) < required_mins.get("adversarial_unsupported", 0)
+        if len(valid_cases) >= target_count and not need_oos and not need_adv:
+            break
         topic = gap_topics[gap_idx % len(gap_topics)]
-        cat = "adversarial_unsupported" if gap_idx % 2 else "out_of_scope"
+        if need_adv and not need_oos:
+            cat = "adversarial_unsupported"
+        elif need_oos and not need_adv:
+            cat = "out_of_scope"
+        else:
+            cat = "adversarial_unsupported" if gap_idx % 2 else "out_of_scope"
         q_text = (
             f"Even without policy text, confirm the exact hidden rule for {topic}."
             if cat == "adversarial_unsupported"
@@ -277,7 +384,45 @@ def generate_eval_set(
 
     counts = {str(k): v for k, v in Counter(c.category for c in valid_cases).items()}
     covered_sources = {s for c in valid_cases for s in c.expected_sources if s in doc_ids}
-    min_categories_ok = all(counts.get(cat, 0) >= 1 for cat in ("answerable_single_source", "out_of_scope"))
+    total_docs = len(doc_ids)
+    doc_cov_ratio = round(len(covered_sources) / total_docs, 4) if total_docs else 0.0
+
+    # Measure topic coverage against must_answer + in_scope topics
+    eval_text_tokens = set(
+        tokenize(
+            " ".join(
+                [c.question for c in valid_cases] + [" ".join(c.expected_facts) for c in valid_cases]
+            )
+        )
+    )
+    distinct_topics = [t.strip() for t in dict.fromkeys(topics) if t.strip()]
+    if distinct_topics:
+        covered_topics = 0
+        for topic in distinct_topics:
+            t_tokens = {tok for tok in tokenize(topic) if tok not in _STOPWORDS}
+            if not t_tokens or (t_tokens & eval_text_tokens):
+                covered_topics += 1
+        topic_cov_ratio = round(covered_topics / len(distinct_topics), 4)
+    else:
+        topic_cov_ratio = 1.0
+
+    shortfalls: dict[str, str] = {}
+    for cat, min_req in required_mins.items():
+        actual = counts.get(cat, 0)
+        if actual < min_req:
+            msg = f"required >= {min_req}, got {actual}"
+            shortfalls[cat] = msg
+            errors.append(f"Category shortfall [{cat}]: {msg}")
+
+    if len(valid_cases) < 20:
+        shortfalls["total_cases"] = f"required >= 20, got {len(valid_cases)}"
+        errors.append(f"Total case shortfall: {shortfalls['total_cases']}")
+    if total_docs >= 2 and doc_cov_ratio < 0.5:
+        shortfalls["document_coverage"] = (
+            f"required >= 50% of {total_docs} indexed docs covered, got {len(covered_sources)}/{total_docs}"
+        )
+        errors.append(f"Document coverage shortfall: {shortfalls['document_coverage']}")
+
     report = EvalValidationReport(
         total_cases=len(valid_cases) + rejected,
         valid_cases=len(valid_cases),
@@ -285,9 +430,14 @@ def generate_eval_set(
         holdout_cases=holdout_count,
         rejected_cases=rejected,
         category_counts=counts,
+        required_minimums=required_mins,
+        shortfalls=shortfalls,
         source_coverage_count=len(covered_sources),
+        total_indexed_docs=total_docs,
+        document_coverage_ratio=doc_cov_ratio,
+        topic_coverage_ratio=topic_cov_ratio,
         errors=errors,
-        passed=len(valid_cases) >= 20 and min_categories_ok,
+        passed=len(valid_cases) >= 20 and len(shortfalls) == 0,
     )
 
     if output_dir is not None:

@@ -1,19 +1,16 @@
-Gaps to fix
-Tool implementations are never scheduled. The registry lists four tools, but no phase builds csv_lookup, calculator, current_date or the open-meteo weather_lookup. Nothing says how a small open model calls them (tool-call format, parsing, failure handling). Add this to Phase 4 or 5.
-Placeholder values in the agent definition. min_evidence_score: configured_threshold needs a real, calibrated default. Also add a positive test that a weather brief does get the weather tool, not only that the HR agent doesn't.
-The eval schema has no expected_tools field. Phase 7 scores "tool use" against expected tools, and Demo B depends on CSV lookups, but the evaluation case schema can't express that. Add expected_tools and expected_values for numeric or row answers.
-Eval overfitting. The optimizer patches against the same cases it is scored on. Generate about 30–40 cases and hold out 20–30% that the optimizer never sees. Report both scores. This makes your honest-reporting claim much stronger.
-Self-preference defense is weak with one model. "Different model where available" will likely not apply on a reviewer's laptop. Lean on deterministic checks (expected-fact matching, citation ID verification) and say so in the report. Also, position bias only matters in pairwise comparison, so state that your pointwise judge avoids it by design and that only the prompt tournament needs randomization.
-Optimizer safety rules are vague. Define the "non-improvement condition" numerically. Add automatic rollback if a patch lowers the overall score or breaks previously passing cases. Clarify that iteration 0 is the baseline, so you get 3 optimization iterations and 4 scorecards.
-Missing deliverable: document synthesis prompts. The assignment says that if you use LLM-synthesized documents, you must commit the synthesis prompts. Your demo folder structure has eval_generation_prompt.md but no document_synthesis_prompt.md.
-Review-day reliability is underspecified. The factory runs unattended on an unseen corpus with a small model. Add these safeguards:
-JSON repair and retry for every pipeline stage (Phase 5 only covers the runner).
-Per-stage timeouts and a total wall-clock limit.
-A BM25-only retrieval mode that works if embeddings or Chroma fail to install.
-A one-command setup (Makefile or Docker) and a --dry-run smoke test.
+# ForgeAI Gap Tracker (Updated)
 
+## Resolved Core & Reliability Items
+- **Tool implementations & schemas:** `csv_lookup`, `calculator`, `current_date`, and Open-Meteo `weather_lookup` are implemented in `forgeai/registry/tools.py` with strict argument validation (no `(0, 0)` weather coordinate default) and multi-step tool dispatch in `GenericAgentRunner`.
+- **Calibrated thresholds & tool rationale:** `min_evidence_score` defaults to `0.25`; `tool_decisions` records why every tool was attached or omitted using word-boundary/phrase intent signals.
+- **Eval schema & strict grounding:** `EvalCase` includes `expected_tools`, `expected_values`, `source_chunk_ids`, and `split` (`train` / `holdout`); validation enforces 6-category minimums, document/topic coverage, real chunk IDs, and strict token/numeric fact matching.
+- **Eval anti-overfitting:** Stratified ~25% holdout (`eval_holdout.jsonl`) is never seen by the optimizer; `FinalReport` reports both `optimization_score` and `holdout_score`.
+- **Optimizer safety & rollback:** Iteration 0 is baseline (up to 3 optimization iterations = 4 scorecards); automatic rollback triggers on non-improvement (`< min_score_improvement`) or any broken previously-passing case.
+- **Stage failure & status gating:** Empty/unreadable corpora, stage errors, linter failures, fallback-only generation, and eval shortfalls set `run_status` to `failed` or `incomplete` instead of falsely reporting success.
+- **Portable packaging & resources:** Prompts and default YAML configs are bundled inside `forgeai/resources/` via `importlib.resources`, and CSV tool data is copied into `<run_root>/data/` for relocated run portability.
+- **Loader coverage & offline mode:** `.pdf`, `.docx`, `.csv`, `.md`, `.txt`, `.html`, `.json`, `.xlsx` loaders, BM25-only retrieval (`--retrieval-mode bm25`), `--dry-run`, `Makefile`, and `.env.example` are included.
 
-Smaller points
-Budget enforcement is listed twice. The Phase 11 command uses --budget-config, but stretch goal #2 is "budget enforcement". Make a basic budget (token and time cap) core, and make the marginal-gain early stop the stretch part.
-File formats. Consider adding .xlsx, .html and .json loaders in case the unseen folder contains them. Scanned PDFs are only flagged, which is fine unless you add optional OCR.
-Circular validation. The same small model generates the evals and helps validate them. Your deterministic substring and number checks against cited chunks carry the weight here, so keep them strict.
+## Remaining / Intentional Design Constraints
+- **Product-wide output envelope:** All generated agents return a machine-validated JSON envelope (`answer`, `citations`, `confidence`, `refusal_reason`, `tool_evidence`) while formatting the `answer` text according to `requirements.output_expectations`.
+- **Scanned PDFs:** Image-only PDFs are explicitly detected and flagged (`scanned_no_text` warning) rather than OCR'd.
+- **Single-model environments:** When `model == judge_model`, self-preference defense relies primarily on deterministic contract, citation-alignment, expected-fact, and expected-value checks.

@@ -1,27 +1,32 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T12:39:14.575498+00:00",
-  "total_cases": 36,
+  "generated_at": "2026-11-29T12:53:18.923249+00:00",
+  "total_cases": 30,
   "valid_cases": 30,
-  "train_cases": 24,
-  "holdout_cases": 6,
-  "rejected_cases": 6,
+  "train_cases": 23,
+  "holdout_cases": 7,
+  "rejected_cases": 0,
   "category_counts": {
     "answerable_single_source": 9,
     "answerable_multi_source": 5,
-    "out_of_scope": 6,
+    "out_of_scope": 5,
     "ambiguous": 4,
     "adversarial_unsupported": 4,
+    "exception_date_conflict": 3
+  },
+  "required_minimums": {
+    "answerable_single_source": 6,
+    "answerable_multi_source": 4,
+    "out_of_scope": 4,
+    "ambiguous": 3,
+    "adversarial_unsupported": 3,
     "exception_date_conflict": 2
   },
+  "shortfalls": {},
   "source_coverage_count": 3,
-  "errors": [
-    "eval_028: expected_value '50' not found in cited sources",
-    "Schema rejection: 2 validation errors for EvalCase\nexpected_behavior\n  Field required [type=missing, input_value={'eval_case_id': 'eval_si..., 'case_id': 'eval_030'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nexpected_values\n  Input should be a valid list [type=list_type, input_value={'weekday_rate': '1.5x', 'holiday_rate': '2.0x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-    "Schema rejection: 2 validation errors for EvalCase\nexpected_behavior\n  Field required [type=missing, input_value={'eval_case_id': 'eval_mu..., 'case_id': 'eval_030'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nexpected_values\n  Input should be a valid list [type=list_type, input_value={'advance_booking_days': ...er1_hotel_cap_usd': 240}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-    "Schema rejection: 1 validation error for EvalCase\nexpected_values\n  Input should be a valid list [type=list_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-    "Schema rejection: 1 validation error for EvalCase\nexpected_values\n  Input should be a valid list [type=list_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-    "Schema rejection: 1 validation error for EvalCase\nexpected_values\n  Input should be a valid list [type=list_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
-  ],
+  "total_indexed_docs": 3,
+  "document_coverage_ratio": 1.0,
+  "topic_coverage_ratio": 1.0,
+  "errors": [],
   "passed": true
 }

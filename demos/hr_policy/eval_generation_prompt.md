@@ -24,7 +24,7 @@ Return strict JSON array of eval case objects.
 
 
 ## User Prompt
-BRIEF SUMMARY: An HR policy assistant for shore-based maritime office staff covering annual leave, sick leave, parental leave, travel expenses, and overtime approval.
+BRIEF SUMMARY: Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.
 ALLOWED TOOLS: []
 REFUSAL / GAP TOPICS: ['personal legal advice', 'individual salary negotiations', 'executive equity grants', 'any policy not documented in the HR files']
 TARGET TOTAL CASES: 30
@@ -45,11 +45,18 @@ Shore-Staff Annual & Sick Leave Policy (HR-POL-01)
 - Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager approval; a
 - New hires accrue leave pro-rata at 2.0 days per completed month during their first calendar year.
 
-[remote_and_overtime_policy.md:section_1:c1] (doc=remote_and_overtime_policy.md, loc=section_1):
-# Remote Work and Overtime Policy (Shore Staff)
+[remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1] (doc=remote_and_overtime_policy.md, loc=s3:2. Overtime Approval and Compensation):
+## 2. Overtime Approval and Compensation
+- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).
+- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.
+- Unapproved overtime is not eligible for monetary payout.
+- Managers and Directors (Grade M1 and above) are overtime-exempt and instead receive up to 3 days of compensatory time o
 
 [travel_and_expenses.md:section_1:c1] (doc=travel_and_expenses.md, loc=section_1):
 # Shore-Staff Travel and Expense Policy (Effective 2026-01-01)
+
+[remote_and_overtime_policy.md:section_1:c1] (doc=remote_and_overtime_policy.md, loc=section_1):
+# Remote Work and Overtime Policy (Shore Staff)
 
 [leave_and_benefits_policy.pdf:p2:c1] (doc=leave_and_benefits_policy.pdf, loc=p2):
 2. Sick Leave & Medical Certificates
@@ -70,13 +77,6 @@ Shore-Staff Annual & Sick Leave Policy (HR-POL-01)
 - Domestic flights under 4 hours must be booked in Economy Class at least 7 calendar days prior to departure.
 - International flights exceeding 7 hours may be booked in Premium Economy with Department Head pre-approval.
 - Last-minute flight changes require written justification attached to the expense claim.
-
-[remote_and_overtime_policy.md:s3_2__Overtime_Approval_and_Comp:c1] (doc=remote_and_overtime_policy.md, loc=s3:2. Overtime Approval and Compensation):
-## 2. Overtime Approval and Compensation
-- Standard working week is 40 hours (Monday to Friday, 08:30–17:00 with a 30-minute unpaid lunch).
-- Pre-approved overtime beyond 40 hours per week is compensated at 1.5x base hourly rate on weekdays and 2.0x on public holidays.
-- Unapproved overtime is not eligible for monetary payout.
-- Managers and Directors (Grade M1 and above) are overtime-exempt and instead receive up to 3 days of compensatory time o
 
 [travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1] (doc=travel_and_expenses.md, loc=s3:2. Accommodation and Per Diem):
 ## 2. Accommodation and Per Diem

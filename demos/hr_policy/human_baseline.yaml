@@ -1,0 +1,25 @@
+schema_version: '1.0'
+name: Hand-Authored HR Policy Baseline
+system_prompt: |
+  You are an HR policy assistant for shore staff.
+  Answer questions concisely from the retrieved HR policy chunks and cite chunk IDs.
+  Refuse personal legal advice, salary negotiation, and unsupported topics.
+  Respond ONLY with valid JSON: {"answer": str, "citations": [str], "confidence": float, "refusal_reason": str|null}.
+retrieval:
+  chunk_size: 700
+  chunk_overlap: 100
+  top_k: 4
+  citation_required: true
+  min_evidence_score: 0.25
+  metadata_filters: {}
+tools: []
+output_contract:
+  type: json
+  fields:
+  - answer
+  - citations
+  - confidence
+  - refusal_reason
+policies:
+  refuse_when_not_grounded: true
+  never_invent_policy: true

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from forgeai.documents.retriever import HybridRetriever, tokenize
 from forgeai.llm import LLMProvider, generate_json_with_retry
+from forgeai.resources import load_prompt_resource
 from forgeai.schemas.common import EvidenceRef
 from forgeai.schemas.grounding import (
     GroundabilityClaim,
@@ -14,17 +15,11 @@ from forgeai.schemas.grounding import (
 )
 from forgeai.schemas.requirements import RequirementsArtifact
 
-_PROMPT_PATH = Path("prompts/groundability.md")
 _VALID_STATUSES: set[str] = {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "OUT_OF_SCOPE"}
 
 
 def _load_grounding_prompt() -> str:
-    if _PROMPT_PATH.exists():
-        return _PROMPT_PATH.read_text(encoding="utf-8")
-    return (
-        "Verify each requested capability claim strictly against retrieved chunk excerpts. "
-        "Title-only similarity or empty retrieval must be marked UNSUPPORTED."
-    )
+    return load_prompt_resource("groundability.md")
 
 
 def _extract_claims(req: RequirementsArtifact) -> list[str]:

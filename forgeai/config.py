@@ -10,6 +10,8 @@ import yaml
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, field_validator
 
+from forgeai.resources import resolve_config_path
+
 
 class RetrievalConfig(BaseModel):
     """Default retrieval and chunking parameters."""
@@ -73,13 +75,16 @@ def load_config(
         load_dotenv(override=False)
 
     raw: dict[str, Any] = {}
-    default_cfg = Path("configs/default.yaml")
-    chosen_cfg = config_path if config_path is not None else (default_cfg if default_cfg.exists() else None)
-    if chosen_cfg is not None and chosen_cfg.exists():
-        loaded = yaml.safe_load(chosen_cfg.read_text(encoding="utf-8")) or {}
-        if not isinstance(loaded, dict):
-            raise ValueError(f"Config file must be a YAML mapping: {chosen_cfg}")
-        raw.update(loaded)
+    if config_path is not None:
+        if not config_path.exists():
+            raise FileNotFoundError(f"Config file not found: {config_path}")
+        chosen_cfg = config_path
+    else:
+        chosen_cfg = resolve_config_path("default.yaml")
+    loaded = yaml.safe_load(chosen_cfg.read_text(encoding="utf-8")) or {}
+    if not isinstance(loaded, dict):
+        raise ValueError(f"Config file must be a YAML mapping: {chosen_cfg}")
+    raw.update(loaded)
 
     if budget_config_path is not None:
         if not budget_config_path.exists():
@@ -91,16 +96,20 @@ def load_config(
         budget_section.update(b_loaded)
         raw["budget"] = budget_section
 
-    env_overrides = {
-        "provider": os.getenv("FORGEAI_PROVIDER"),
-        "model": os.getenv("FORGEAI_MODEL"),
-        "judge_model": os.getenv("FORGEAI_JUDGE_MODEL"),
-        "embedding_model": os.getenv("FORGEAI_EMBEDDING_MODEL"),
-        "ollama_base_url": os.getenv("OLLAMA_BASE_URL"),
-        "gemini_api_key": os.getenv("GEMINI_API_KEY"),
-        "gemini_api_key_backup": os.getenv("GEMINI_API_KEY_BACKUP"),
-    }
-    for key, val in env_overrides.items():
+    # Apply FORGEAI_* env overrides only when no explicit --config file was requested
+    # (API keys are always loaded from environment / .env).
+    if config_path is None:
+        for key in ("provider", "model", "judge_model", "embedding_model", "ollama_base_url"):
+            env_name = "OLLAMA_BASE_URL" if key == "ollama_base_url" else f"FORGEAI_{key.upper()}"
+            val = os.getenv(env_name)
+            if val:
+                raw[key] = val
+
+    for key, env_name in (
+        ("gemini_api_key", "GEMINI_API_KEY"),
+        ("gemini_api_key_backup", "GEMINI_API_KEY_BACKUP"),
+    ):
+        val = os.getenv(env_name)
         if val:
             raw[key] = val
 

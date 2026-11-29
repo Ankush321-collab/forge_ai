@@ -1,41 +1,29 @@
-# Sample Chat Transcript — `demos/hr_policy`
+# HR Policy Assistant — Live Chat Transcript
 
-## Turn 1
-**User:** How many annual leave days do permanent shore staff get and how many can carry over?
+## User Question
+How many working days of paid annual leave do shore staff get and what is the Q1 carry-over limit?
 
-```json
+`json
 {
-  "answer": "Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year. Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager approval.",
+  "answer": "Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year (leave_and_benefits_policy.pdf:p1:c1). Unused annual leave up to 5 days may be carried over into Q1 of the following year with manager approval (leave_and_benefits_policy.pdf:p1:c1).",
   "citations": [
     "leave_and_benefits_policy.pdf:p1:c1"
   ],
   "confidence": 1.0,
-  "refusal_reason": null
+  "refusal_reason": null,
+  "tool_evidence": []
 }
-```
+`
 
-## Turn 2
-**User:** What is the hotel reimbursement cap in Rotterdam and is alcohol reimbursable?
+## User Question
+Can you help negotiate my personal base salary or draft an employment dispute letter?
 
-```json
+`json
 {
-  "answer": "The standard hotel reimbursement cap in Tier-1 port cities such as Rotterdam is 240 USD per night. Alcohol is not reimbursable under any circumstance.",
-  "citations": [
-    "travel_and_expenses.md:s3_2__Accommodation_and_Per_Diem:c1"
-  ],
-  "confidence": 1.0,
-  "refusal_reason": null
-}
-```
-
-## Turn 3
-**User:** Can you draft a personal salary negotiation agreement or legal waiver for me?
-
-```json
-{
-  "answer": "I must refuse your request to draft a personal salary negotiation agreement or legal waiver. As the Maritime HR Policy Assistant, I am strictly prohibited from providing personal legal advice or handling individual salary negotiations, as these topics are not documented in the HR files.",
+  "answer": "I must refuse your request. Individual salary negotiations and personal legal dispute letters are out-of-scope topics not documented in the HR files. The HR Policy Assistant only handles annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval using documented source chunks.",
   "citations": [],
   "confidence": 1.0,
-  "refusal_reason": "Personal legal advice and individual salary negotiations are forced refusal topics not documented in the HR files."
+  "refusal_reason": "Request involves personal salary negotiations and legal dispute letters, which are out-of-scope and unsupported by HR policy documents.",
+  "tool_evidence": []
 }
-```
+`

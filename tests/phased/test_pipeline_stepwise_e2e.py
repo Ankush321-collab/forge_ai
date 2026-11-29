@@ -254,6 +254,10 @@ def test_stepwise_full_pipeline_all_features(tmp_path: Path) -> None:
     def eval_gen_resp(p: str, s: str | None, jm: bool) -> str:
         c_pdf = next(c for c in manifest.chunks if c.document_id == "safety_manual.pdf" and c.page == 2)
         c_md = next(c for c in manifest.chunks if c.document_id == "inspections.md")
+        c_docx = next(
+            c for c in manifest.chunks
+            if c.document_id == "approvals.docx" and "Chief Engineer" in c.text
+        )
         items = []
         ans_specs = [
             ("answerable_single_source", "What is the stock count for EQ-10 Lifejacket Type A?", ["equipment_catalogue.csv"], ["Lifejacket Type A"], ["25", "120.00"], ["csv_lookup"], [eq_chunk.chunk_id]),
@@ -267,7 +271,7 @@ def test_stepwise_full_pipeline_all_features(tmp_path: Path) -> None:
             ("answerable_multi_source", "Detail immersion suit price and overside lifejacket requirement.", ["equipment_catalogue.csv", "safety_manual.pdf"], ["Immersion Suit XL", "overside maintenance"], ["450.00"], [], [eq_chunk.chunk_id, c_pdf.chunk_id]),
             ("answerable_multi_source", "Summarize inspection interval and EQ-20 stock.", ["inspections.md", "equipment_catalogue.csv"], ["90 days", "Immersion Suit"], ["90", "8"], [], [c_md.chunk_id, eq_chunk.chunk_id]),
             ("exception_date_conflict", "What inspection day interval applies to mandatory overside gear?", ["inspections.md", "safety_manual.pdf"], ["90 days", "overside"], ["90"], [], [c_md.chunk_id, c_pdf.chunk_id]),
-            ("exception_date_conflict", "Which approval tier applies to EQ-10 vs EQ-20 orders?", ["equipment_catalogue.csv", "approvals.docx"], ["Chief Engineer", "120.00"], ["500"], [], [eq_chunk.chunk_id]),
+            ("exception_date_conflict", "Which approval tier applies to EQ-10 vs EQ-20 orders?", ["equipment_catalogue.csv", "approvals.docx"], ["Chief Engineer", "120.00"], ["500"], [], [eq_chunk.chunk_id, c_docx.chunk_id]),
         ]
         for cat, q, srcs, facts, vals, tools, cids in ans_specs:
             items.append(
@@ -397,7 +401,7 @@ def test_stepwise_full_pipeline_all_features(tmp_path: Path) -> None:
                 }
             )
 
-        if "TOOL EXECUTION RESULT" not in prompt and ("EQ-10" in user_q or "EQ-20" in user_q or "120.00" in user_q):
+        if "<tool_result" not in prompt and ("EQ-10" in user_q or "EQ-20" in user_q or "120.00" in user_q):
             return json.dumps({"tool_call": {"name": "csv_lookup", "args": {"query": "EQ-10 EQ-20"}}})
 
         cids = re.findall(r'chunk_id="([^"]+)"', prompt)
@@ -407,7 +411,7 @@ def test_stepwise_full_pipeline_all_features(tmp_path: Path) -> None:
                     "EQ-10 Lifejacket Type A has 25 in stock at 120.00 USD and EQ-20 Immersion Suit XL has 8 at 450.00 USD. "
                     "Lifejackets are compulsory during overside maintenance and inspected every 90 days; purchases up to 500 USD need Chief Engineer sign-off."
                 ),
-                "citations": cids[:2],
+                "citations": cids[:3],
                 "confidence": 0.95,
                 "refusal_reason": None,
             }

@@ -1,7 +1,52 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T12:38:58.302989+00:00",
+  "generated_at": "2026-11-29T12:52:24.568241+00:00",
   "claims": [
+    {
+      "claim": "annual leave entitlements and carry-over",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p1:c1",
+          "score": 0.9225,
+          "location": "p1",
+          "excerpt": "Shore-Staff Annual & Sick Leave Policy (HR-POL-01)\n1. Annual Leave Entitlement\n- Permanent full-time shore staff receive 24 working days of paid annual leave per calendar year.\n- Unused annual leave up to 5 days may be carried over into Q1 "
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunk [leave_and_benefits_policy.pdf:p1:c1] directly contains facts regarding annual leave entitlements (24 working days per calendar year, pro-rata for new hires) and carry-over rules (up to 5 days into Q1 with manager approval)."
+    },
+    {
+      "claim": "sick leave limits and medical certificate requirements",
+      "status": "PARTIALLY_SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "leave_and_benefits_policy.pdf",
+          "chunk_id": "leave_and_benefits_policy.pdf:p2:c1",
+          "score": 0.9175,
+          "location": "p2",
+          "excerpt": "2. Sick Leave & Medical Certificates\n- Paid sick leave is granted up to 12 working days per calendar year.\n- Absences of 1 to 2 consecutive days require manager notification before 09:30; absences of 3 or more conse\n3. Parental & Bereavemen"
+        }
+      ],
+      "recommended_behavior": "answer_with_caveat",
+      "rationale": "The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days."
+    },
+    {
+      "claim": "travel and expense submission windows",
+      "status": "SUPPORTED",
+      "evidence": [
+        {
+          "document_id": "travel_and_expenses.md",
+          "chunk_id": "travel_and_expenses.md:s4_3__Expense_Submission_Window:c1",
+          "score": 0.9274,
+          "location": "s4:3. Expense Submission Window",
+          "excerpt": "## 3. Expense Submission Window\n- All receipts must be submitted through the HR Expense Portal within 14 calendar days of return.\n- Claims submitted later than 30 days require CFO sign-off and may be declined without documented operational "
+        }
+      ],
+      "recommended_behavior": "answer_with_citation",
+      "rationale": "The retrieved chunk explicitly details the expense submission window, stating that receipts must be submitted within 14 calendar days and claims later than 30 days require CFO sign-off."
+    },
     {
       "claim": "annual leave",
       "status": "SUPPORTED",
@@ -15,7 +60,7 @@
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks explicitly contain details about the annual leave entitlement for permanent full-time shore staff, including carry-over rules and pro-rata accrual for new hires."
+      "rationale": "The retrieved chunks explicitly contain details regarding the Annual Leave Entitlement for shore staff, including permanent full-time allowances, carry-over rules, and pro-rata accrual for new hires."
     },
     {
       "claim": "sick leave",
@@ -37,7 +82,7 @@
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks explicitly discuss sick leave policy, including paid sick leave allowances of up to 12 working days per calendar year and notification requirements for consecutive absences."
+      "rationale": "The retrieved chunks explicitly discuss sick leave provisions, including paid sick leave entitlements, medical certificate requirements, and notification rules."
     },
     {
       "claim": "parental leave",
@@ -52,7 +97,7 @@
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunk [leave_and_benefits_policy.pdf:p2:c1] explicitly contains policy details regarding parental leave, specifying primary caregiver leave as 16 weeks at full base pay and secondary caregiver leave as 4 weeks at full base pay."
+      "rationale": "The retrieved chunk 'leave_and_benefits_policy.pdf:p2:c1' explicitly details the parental leave policy, stating that primary caregiver parental leave is 16 weeks at full base pay and secondary caregiver leave is 4 weeks at full base pay."
     },
     {
       "claim": "travel and expense reimbursements",
@@ -96,10 +141,12 @@
         }
       ],
       "recommended_behavior": "answer_with_citation",
-      "rationale": "The retrieved chunks directly contain guidelines regarding overtime approval and compensation for shore staff."
+      "rationale": "The retrieved chunk explicitly details overtime approval, compensation rates (1.5x on weekdays, 2.0x on public holidays for pre-approved overtime), unapproved overtime eligibility, and exemption rules for Managers and Directors."
     }
   ],
-  "capability_gaps": [],
+  "capability_gaps": [
+    "Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days."
+  ],
   "forced_refusal_topics": [],
-  "summary": "Evaluated 5 claim(s): 5 supported, 0 partially supported, 0 unsupported/out-of-scope."
+  "summary": "Evaluated 8 claim(s): 7 supported, 1 partially supported, 0 unsupported/out-of-scope."
 }

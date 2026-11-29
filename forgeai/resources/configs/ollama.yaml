@@ -1,0 +1,27 @@
+# Local Open-Model (Ollama) Configuration for Unattended Review Runs
+provider: ollama
+model: llama3.1:8b
+judge_model: llama3.1:8b
+embedding_model: nomic-embed-text
+ollama_base_url: http://localhost:11434
+
+max_questions: 5
+max_iterations: 3
+output_dir: ./runs
+
+retrieval:
+  chunk_size: 700
+  chunk_overlap: 100
+  top_k: 4
+  min_evidence_score: 0.25
+  citation_required: true
+  use_embeddings: false
+  lexical_weight: 0.4
+  vector_weight: 0.6
+
+budget:
+  max_tokens: 250000
+  max_latency_seconds: 900
+  stage_timeout_seconds: 180
+  min_score_improvement: 0.02
+  max_llm_calls: 250

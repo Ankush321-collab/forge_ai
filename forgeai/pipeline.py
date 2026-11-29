@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Literal
 
 from forgeai.config import ForgeAIConfig
 from forgeai.documents.pipeline import index_corpus
-from forgeai.evals.generator import generate_eval_set
-from forgeai.generator.agent_gen import generate_agent_definition, save_agent_definition
+from forgeai.documents.retriever import HybridRetriever
+from forgeai.evals.generator import generate_eval_set, load_eval_set
+from forgeai.generator.agent_gen import (
+    generate_agent_candidates,
+    generate_agent_definition,
+    load_agent_definition,
+    save_agent_definition,
+)
 from forgeai.grounding.guard import run_groundability_guard
-from forgeai.intake.interviewer import run_intake_interview
+from forgeai.intake.interviewer import run_human_checkpoint, run_intake_interview, save_requirements
 from forgeai.judge.hybrid_judge import score_iteration
 from forgeai.llm import BudgetExhaustedError, BudgetTracker, LLMProvider, create_provider
 from forgeai.logging_utils import RunLogger, init_run_directories
@@ -23,9 +31,32 @@ from forgeai.optimizer.critic import (
 )
 from forgeai.reporting.report import build_final_report
 from forgeai.runner.agent_runner import GenericAgentRunner
+from forgeai.schemas.agent import AgentDefinition
 from forgeai.schemas.common import RunMetadata
+from forgeai.schemas.documents import SourceInventory
+from forgeai.schemas.evals import EvalCase, EvalValidationReport
+from forgeai.schemas.grounding import GroundabilityReport
 from forgeai.schemas.judge import AgentRunTrace, IterationScorecard
 from forgeai.schemas.reporting import FinalReport, IterationChanges
+from forgeai.schemas.requirements import RequirementsArtifact
+
+
+def _bundle_portable_csvs(inventory: SourceInventory, run_root: Path) -> list[Path]:
+    """Copy indexed CSV files into run_root/data so relocated run bundles remain runnable."""
+    data_dir = run_root / "data"
+    bundled: list[Path] = []
+    for doc in inventory.documents:
+        if doc.status != "indexed" or doc.extension != ".csv":
+            continue
+        src = Path(doc.file_path)
+        if not src.exists():
+            continue
+        data_dir.mkdir(parents=True, exist_ok=True)
+        dest = data_dir / doc.document_id
+        if src.resolve() != dest.resolve():
+            shutil.copy2(src, dest)
+        bundled.append(dest)
+    return bundled
 
 
 def run_factory_build(
@@ -39,6 +70,9 @@ def run_factory_build(
     max_iterations: int = 3,
     provider: LLMProvider | None = None,
     answer_callback: Callable[[str], str] | None = None,
+    checkpoint_callback: Callable[[RequirementsArtifact], RequirementsArtifact] | None = None,
+    human_checkpoint: bool = False,
+    tournament: bool = False,
     run_id: str | None = None,
     eval_target_count: int = 30,
     dry_run: bool = False,
@@ -46,6 +80,8 @@ def run_factory_build(
     """Execute the full ForgeAI pipeline from brief + documents to final report."""
     capped_iters = min(max(0, max_iterations), MAX_OPTIMIZER_ITERATIONS)
     tracker = BudgetTracker(config.budget)
+    if provider is not None and getattr(provider, "tracker", None) is None:
+        provider.tracker = tracker  # type: ignore[attr-defined]
     active_provider = provider or (None if dry_run else create_provider(config, tracker=tracker))
 
     # Phase 0: Initialize isolated workspace (or exact output_dir when run_id == ".")
@@ -101,12 +137,42 @@ def run_factory_build(
         },
     )
 
+    if inventory.indexed_files == 0 or manifest.total_chunks == 0:
+        err_msg = (
+            f"No readable source chunks indexed from {documents_dir} "
+            f"(indexed_files={inventory.indexed_files}, total_chunks={manifest.total_chunks}, warnings={inventory.warnings[:3]})"
+        )
+        logger.log("phase1", "corpus_empty_or_unreadable", payload={"error": err_msg})
+        empty_req = RequirementsArtifact(brief_summary=brief_text.strip()[:240] or "Empty corpus")
+        empty_def = AgentDefinition(
+            name="Unbuilt Agent (Empty Corpus)",
+            system_prompt="Corpus indexing produced zero readable chunks; refuse all queries and cite missing sources.",
+        )
+        return build_final_report(
+            run_id=resolved_id,
+            requirements=empty_req,
+            grounding=GroundabilityReport(summary=err_msg, capability_gaps=[err_msg]),
+            definition=empty_def,
+            eval_validation=EvalValidationReport(total_cases=0, valid_cases=0, rejected_cases=0, source_coverage_count=0),
+            scorecards=[],
+            changes=[],
+            budget_used=tracker.snapshot(),
+            budget_exhausted=False,
+            stop_reason="corpus_empty_or_unreadable",
+            run_status="failed",
+            status_reasons=[err_msg],
+            generation_mode="failed",
+            stage_errors=[{"stage": "phase1_indexing", "error": err_msg}],
+            artifact_links={
+                "source_inventory_json": "index/source_inventory.json",
+                "chunk_manifest_json": "index/chunk_manifest.json",
+                "events_jsonl": "logs/events.jsonl",
+            },
+            output_dir=paths.root,
+        )
+
     if dry_run:
         from forgeai.registry.tools import select_tools_from_requirements
-        from forgeai.schemas.agent import AgentDefinition
-        from forgeai.schemas.evals import EvalValidationReport
-        from forgeai.schemas.grounding import GroundabilityReport
-        from forgeai.schemas.requirements import RequirementsArtifact
 
         dry_req = RequirementsArtifact(brief_summary=brief_text.strip()[:240] or "Dry run")
         dry_tools = select_tools_from_requirements(dry_req, inventory, brief=brief_text)
@@ -128,6 +194,9 @@ def run_factory_build(
             budget_used=tracker.snapshot(),
             budget_exhausted=False,
             stop_reason="dry_run_completed_without_llm",
+            run_status="incomplete",
+            status_reasons=["Dry-run preview only — LLM intake, groundability guard, eval generation, and scoring were skipped."],
+            generation_mode="fallback",
             artifact_links={
                 "source_inventory_json": "index/source_inventory.json",
                 "chunk_manifest_json": "index/chunk_manifest.json",
@@ -139,73 +208,176 @@ def run_factory_build(
 
     assert active_provider is not None
 
-    # Phase 2: Intake interviewer
-    requirements = run_intake_interview(
-        brief=brief_text,
-        inventory=inventory,
-        manifest=manifest,
-        retriever=retriever,
-        provider=active_provider,
-        mode=mode,
-        max_questions=min(max_questions, config.max_questions),
-        answer_callback=answer_callback,
-        output_dir=paths.root,
+    csv_paths = _bundle_portable_csvs(inventory, paths.root)
+    requirements = RequirementsArtifact(brief_summary=brief_text.strip()[:240] or "Brief")
+    grounding = GroundabilityReport()
+    definition = AgentDefinition(
+        name="Incomplete Agent",
+        system_prompt="Refuse unsupported requests and cite sources.",
     )
-    logger.log("phase2", "requirements_extracted", payload={"allowed_tools": requirements.allowed_tools})
-
-    # Phase 3: Source Groundability Guard
-    grounding = run_groundability_guard(
-        req=requirements,
-        retriever=retriever,
-        provider=active_provider,
-        top_k=config.retrieval.top_k,
-        output_dir=paths.root,
+    eval_cases: list[EvalCase] = []
+    eval_validation = EvalValidationReport(
+        total_cases=0, valid_cases=0, rejected_cases=0, source_coverage_count=0
     )
-    logger.log("phase3", "groundability_checked", payload={"gaps": len(grounding.capability_gaps)})
-
-    # Phase 4: Declarative agent generation + prompt linter
-    definition, lint = generate_agent_definition(
-        req=requirements,
-        grounding=grounding,
-        inventory=inventory,
-        provider=active_provider,
-        brief=brief_text,
-        retrieval_cfg=config.retrieval,
-        output_dir=paths.root,
-    )
-    logger.log("phase4", "agent_generated", payload={"lint_passed": lint.passed, "tools": definition.tools})
-
-    # Phase 6: Auto-generated evaluation set (20+ cases)
-    eval_cases, eval_validation = generate_eval_set(
-        req=requirements,
-        grounding=grounding,
-        manifest=manifest,
-        provider=active_provider,
-        target_count=eval_target_count,
-        output_dir=paths.root,
-    )
-    logger.log(
-        "phase6",
-        "eval_set_generated",
-        payload={"valid_cases": eval_validation.valid_cases, "passed": eval_validation.passed},
-    )
-
-    chunks_by_id = {c.chunk_id: c for c in manifest.chunks}
-    csv_paths = [
-        Path(d.file_path)
-        for d in inventory.documents
-        if d.status == "indexed" and d.extension == ".csv" and Path(d.file_path).exists()
-    ]
-    train_cases = [c for c in eval_cases if c.split == "train"] or eval_cases
-    holdout_cases = [c for c in eval_cases if c.split == "holdout"]
-    cases_by_id = {c.case_id: c for c in train_cases}
-
+    budget_exhausted = False
+    stop_reason = "completed"
+    generation_mode: Literal["llm", "fallback", "failed"] = "llm"
+    stage_errors: list[dict[str, str]] = []
+    fatal_failure = False
     scorecards: list[IterationScorecard] = []
     accepted_card: IterationScorecard | None = None
     holdout_card: IterationScorecard | None = None
     changes_log: list[IterationChanges] = []
-    budget_exhausted = False
-    stop_reason = "completed"
+    tournament_results: list[dict[str, object]] = []
+    tournament_candidates = None
+
+    current_stage = "phase2_intake"
+    try:
+        # Phase 2: Intake interviewer
+        current_stage = "phase2_intake"
+        tracker.start_stage(current_stage)
+        requirements = run_intake_interview(
+            brief=brief_text,
+            inventory=inventory,
+            manifest=manifest,
+            retriever=retriever,
+            provider=active_provider,
+            mode=mode,
+            max_questions=min(max_questions, config.max_questions),
+            answer_callback=answer_callback,
+            output_dir=paths.root,
+        )
+        logger.log("phase2", "requirements_extracted", payload={"allowed_tools": requirements.allowed_tools})
+
+        # Phase 3: Source Groundability Guard (flags gaps back into requirements stage)
+        current_stage = "phase3_grounding"
+        tracker.start_stage(current_stage)
+        grounding = run_groundability_guard(
+            req=requirements,
+            retriever=retriever,
+            provider=active_provider,
+            top_k=config.retrieval.top_k,
+            output_dir=paths.root,
+        )
+        if grounding.capability_gaps or grounding.forced_refusal_topics:
+            merged_refusals = list(dict.fromkeys([*requirements.must_refuse_topics, *grounding.forced_refusal_topics]))
+            merged_risks = list(dict.fromkeys([*requirements.unresolved_risks, *grounding.capability_gaps]))
+            requirements = requirements.model_copy(
+                update={"must_refuse_topics": merged_refusals, "unresolved_risks": merged_risks}
+            )
+            save_requirements(requirements, paths.root)
+        logger.log("phase3", "groundability_checked", payload={"gaps": len(grounding.capability_gaps)})
+
+        # Optional Stretch Goal #3: Human checkpoint before generation proceeds
+        if human_checkpoint or checkpoint_callback is not None:
+            before_cp = requirements.model_dump()
+            requirements = run_human_checkpoint(
+                requirements,
+                paths.root,
+                checkpoint_callback=checkpoint_callback,
+            )
+            logger.log("phase2", "human_checkpoint_completed")
+            if requirements.model_dump() != before_cp:
+                current_stage = "phase3_grounding_recheck"
+                tracker.start_stage(current_stage)
+                grounding = run_groundability_guard(
+                    req=requirements,
+                    retriever=retriever,
+                    provider=active_provider,
+                    top_k=config.retrieval.top_k,
+                    output_dir=paths.root,
+                )
+                if grounding.capability_gaps or grounding.forced_refusal_topics:
+                    merged_refusals = list(
+                        dict.fromkeys([*requirements.must_refuse_topics, *grounding.forced_refusal_topics])
+                    )
+                    merged_risks = list(dict.fromkeys([*requirements.unresolved_risks, *grounding.capability_gaps]))
+                    requirements = requirements.model_copy(
+                        update={"must_refuse_topics": merged_refusals, "unresolved_risks": merged_risks}
+                    )
+                    save_requirements(requirements, paths.root)
+                logger.log(
+                    "phase3",
+                    "groundability_rechecked_after_checkpoint",
+                    payload={"gaps": len(grounding.capability_gaps)},
+                )
+
+        # Phase 4: Declarative agent generation + prompt linter (or Prompt Tournament)
+        current_stage = "phase4_generator"
+        tracker.start_stage(current_stage)
+        if tournament:
+            tournament_candidates = generate_agent_candidates(
+                req=requirements,
+                grounding=grounding,
+                inventory=inventory,
+                provider=active_provider,
+                brief=brief_text,
+                retrieval_cfg=config.retrieval,
+                num_candidates=3,
+            )
+            definition = tournament_candidates[0][1]
+            from forgeai.generator.linter import lint_agent_definition
+
+            lint = lint_agent_definition(definition)
+        else:
+            definition, lint = generate_agent_definition(
+                req=requirements,
+                grounding=grounding,
+                inventory=inventory,
+                provider=active_provider,
+                brief=brief_text,
+                retrieval_cfg=config.retrieval,
+                output_dir=paths.root,
+            )
+        if lint.used_fallback:
+            generation_mode = "fallback"
+            stage_errors.append(
+                {
+                    "stage": "phase4_generator_fallback",
+                    "error": lint.generation_error or "Fell back to deterministic agent prompt template.",
+                }
+            )
+        logger.log(
+            "phase4",
+            "agent_generated",
+            payload={"lint_passed": lint.passed, "used_fallback": lint.used_fallback, "tools": definition.tools},
+        )
+
+        # Phase 6: Auto-generated evaluation set (20+ cases, 6-category check)
+        current_stage = "phase6_eval_generation"
+        tracker.start_stage(current_stage)
+        eval_cases, eval_validation = generate_eval_set(
+            req=requirements,
+            grounding=grounding,
+            manifest=manifest,
+            provider=active_provider,
+            target_count=eval_target_count,
+            output_dir=paths.root,
+        )
+        logger.log(
+            "phase6",
+            "eval_set_generated",
+            payload={
+                "valid_cases": eval_validation.valid_cases,
+                "passed": eval_validation.passed,
+                "shortfalls": eval_validation.shortfalls,
+            },
+        )
+    except BudgetExhaustedError as exc:
+        budget_exhausted = True
+        stop_reason = f"budget_or_stage_timeout_before_eval: {exc}"
+    except Exception as exc:
+        fatal_failure = True
+        generation_mode = "failed"
+        err_text = f"{type(exc).__name__}: {exc}"
+        stage_errors.append({"stage": current_stage, "error": err_text})
+        stop_reason = f"stage_failed_{current_stage}: {err_text}"
+        logger.log(current_stage, "stage_failed", payload={"error": err_text})
+
+    chunks_by_id = {c.chunk_id: c for c in manifest.chunks}
+    train_cases = [c for c in eval_cases if c.split == "train"] or eval_cases
+    holdout_cases = [c for c in eval_cases if c.split == "holdout"]
+    cases_by_id = {c.case_id: c for c in train_cases}
 
     judge_model_arg = config.judge_model if config.provider != "mock" else None
     max_workers = 2 if config.provider != "mock" else 1
@@ -217,32 +389,89 @@ def run_factory_build(
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             return list(pool.map(lambda c: active_runner.ask(c.question, iteration=iteration), target_cases))
 
-    # Iteration 0 baseline evaluation (optimization split only; holdout stays unseen)
-    try:
-        runner = GenericAgentRunner(
-            definition=definition,
-            retriever=retriever,
-            provider=active_provider,
-            csv_paths=csv_paths,
-            logger=logger,
+    # Iteration 0 baseline evaluation (or Prompt Tournament candidate selection)
+    if not budget_exhausted and not fatal_failure and len(eval_cases) >= 20 and train_cases:
+        try:
+            tracker.start_stage("phase7_eval_iter_0")
+            if tournament and tournament_candidates and len(tournament_candidates) > 1:
+                best_score = -1.0
+                best_sc: IterationScorecard | None = None
+                best_def = definition
+                for cand_id, cand_def in tournament_candidates:
+                    c_runner = GenericAgentRunner(
+                        definition=cand_def,
+                        retriever=retriever,
+                        provider=active_provider,
+                        csv_paths=csv_paths,
+                        logger=logger,
+                    )
+                    c_traces = _run_eval_traces(c_runner, train_cases, 0)
+                    c_card = score_iteration(
+                        0,
+                        train_cases,
+                        c_traces,
+                        chunks_by_id,
+                        active_provider,
+                        judge_model=judge_model_arg,
+                        max_workers=max_workers,
+                    )
+                    tournament_results.append(
+                        {
+                            "candidate_id": cand_id,
+                            "mean_score": c_card.mean_score,
+                            "passed_cases": c_card.passed_cases,
+                            "total_cases": c_card.total_cases,
+                            "winner": False,
+                        }
+                    )
+                    if c_card.mean_score > best_score:
+                        best_score = c_card.mean_score
+                        best_sc = c_card
+                        best_def = cand_def
+                for entry in tournament_results:
+                    if entry["mean_score"] == best_score:
+                        entry["winner"] = True
+                        break
+                definition = best_def
+                save_agent_definition(definition, paths.root / "agent_definition.yaml")
+                assert best_sc is not None
+                sc0 = best_sc
+            else:
+                runner = GenericAgentRunner(
+                    definition=definition,
+                    retriever=retriever,
+                    provider=active_provider,
+                    csv_paths=csv_paths,
+                    logger=logger,
+                )
+                traces = _run_eval_traces(runner, train_cases, 0)
+                sc0 = score_iteration(
+                    0,
+                    train_cases,
+                    traces,
+                    chunks_by_id,
+                    active_provider,
+                    judge_model=judge_model_arg,
+                    max_workers=max_workers,
+                )
+            scorecards.append(sc0)
+            accepted_card = sc0
+            save_iteration_artifacts(paths.iterations_dir, 0, definition, sc0)
+            logger.log("phase7", "iteration_scored", iteration=0, payload={"mean_score": sc0.mean_score})
+        except BudgetExhaustedError as exc:
+            budget_exhausted = True
+            stop_reason = f"budget_exhausted_at_iteration_0: {exc}"
+        except Exception as exc:
+            err_text = f"{type(exc).__name__}: {exc}"
+            stage_errors.append({"stage": "phase7_eval_iter_0", "error": err_text})
+            stop_reason = f"stage_failed_phase7_eval_iter_0: {err_text}"
+            logger.log("phase7", "stage_failed", payload={"error": err_text})
+    elif not budget_exhausted and not fatal_failure and len(eval_cases) < 20:
+        stop_reason = (
+            "no_valid_eval_cases"
+            if len(eval_cases) == 0
+            else f"eval_validation_insufficient_cases ({len(eval_cases)}/20)"
         )
-        traces = _run_eval_traces(runner, train_cases, 0)
-        sc0 = score_iteration(
-            0,
-            train_cases,
-            traces,
-            chunks_by_id,
-            active_provider,
-            judge_model=judge_model_arg,
-            max_workers=max_workers,
-        )
-        scorecards.append(sc0)
-        accepted_card = sc0
-        save_iteration_artifacts(paths.iterations_dir, 0, definition, sc0)
-        logger.log("phase7", "iteration_scored", iteration=0, payload={"mean_score": sc0.mean_score})
-    except BudgetExhaustedError as exc:
-        budget_exhausted = True
-        stop_reason = f"budget_exhausted_at_iteration_0: {exc}"
 
     # Phase 8: Targeted optimization loop (max 3 iterations; automatic regression rollback)
     if not budget_exhausted and scorecards:
@@ -259,6 +488,7 @@ def run_factory_build(
 
             candidate_def = apply_patches(definition, patches)
             try:
+                tracker.start_stage(f"phase8_opt_iter_{it}")
                 cand_runner = GenericAgentRunner(
                     definition=candidate_def,
                     retriever=retriever,
@@ -279,6 +509,21 @@ def run_factory_build(
             except BudgetExhaustedError as exc:
                 budget_exhausted = True
                 stop_reason = f"budget_exhausted_at_iteration_{it}: {exc}"
+                changes_log.append(
+                    IterationChanges(
+                        iteration=it - 1,
+                        score_before=prev_card.mean_score,
+                        score_after=None,
+                        patches=patches,
+                        rolled_back=True,
+                        stopped_reason=stop_reason,
+                    )
+                )
+                break
+            except Exception as exc:
+                err_text = f"{type(exc).__name__}: {exc}"
+                stage_errors.append({"stage": f"phase8_opt_iter_{it}", "error": err_text})
+                stop_reason = f"stage_failed_phase8_opt_iter_{it}: {err_text}"
                 changes_log.append(
                     IterationChanges(
                         iteration=it - 1,
@@ -337,6 +582,7 @@ def run_factory_build(
     # Evaluate final accepted definition once on unseen held-out eval cases
     if not budget_exhausted and holdout_cases:
         try:
+            tracker.start_stage("phase8_holdout")
             final_runner = GenericAgentRunner(
                 definition=definition,
                 retriever=retriever,
@@ -361,9 +607,34 @@ def run_factory_build(
         except BudgetExhaustedError as exc:
             budget_exhausted = True
             stop_reason = f"{stop_reason}; holdout_budget_exhausted: {exc}"
+        except Exception as exc:
+            err_text = f"{type(exc).__name__}: {exc}"
+            stage_errors.append({"stage": "phase8_holdout", "error": err_text})
+            stop_reason = f"{stop_reason}; holdout_stage_failed: {err_text}"
 
     # Ensure final agent_definition.yaml matches best accepted definition
     save_agent_definition(definition, paths.root / "agent_definition.yaml")
+
+    status_reasons: list[str] = []
+    if fatal_failure or generation_mode == "failed" or (len(eval_cases) == 0 and not budget_exhausted):
+        run_status: Literal["completed", "incomplete", "failed"] = "failed"
+        status_reasons.extend(
+            f"{e['stage']}: {e['error']}" for e in stage_errors
+        )
+        if len(eval_cases) == 0 and not status_reasons:
+            status_reasons.append("No valid evaluation cases generated.")
+    else:
+        if generation_mode == "fallback":
+            status_reasons.append("Agent prompt fell back to deterministic template instead of model generation.")
+        if not eval_validation.passed:
+            status_reasons.append(f"Eval validation reported shortfalls: {eval_validation.shortfalls}")
+        if len(eval_cases) < 20:
+            status_reasons.append(f"Too few usable evaluation cases ({len(eval_cases)} < 20); scoring skipped.")
+        if budget_exhausted:
+            status_reasons.append("Budget or stage timeout exhausted before completion.")
+        if stage_errors:
+            status_reasons.extend(f"{e['stage']}: {e['error']}" for e in stage_errors)
+        run_status = "incomplete" if status_reasons else "completed"
 
     artifact_links = {
         "requirements_json": "requirements.json",
@@ -394,7 +665,146 @@ def run_factory_build(
         accepted_scorecard=accepted_card,
         holdout_scorecard=holdout_card,
         single_model_judge=single_model_judge,
+        tournament_results=tournament_results,
+        run_status=run_status,
+        status_reasons=status_reasons,
+        generation_mode=generation_mode,
+        stage_errors=stage_errors,
         output_dir=paths.root,
     )
-    logger.log("phase9", "final_report_written", payload={"final_score": report.final_score, "stop_reason": stop_reason})
+    logger.log(
+        "phase9",
+        "final_report_written",
+        payload={"run_status": run_status, "generation_mode": generation_mode, "final_score": report.final_score, "stop_reason": stop_reason},
+    )
     return report
+
+
+def run_regression_mode(
+    *,
+    documents_dir: Path,
+    previous_run_dir: Path,
+    output_dir: Path,
+    config: ForgeAIConfig,
+    provider: LLMProvider | None = None,
+) -> dict[str, object]:
+    """Stretch Goal #5: Regenerate agent on updated documents and re-run previous eval_set.jsonl."""
+    import json
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    prev_eval_path = previous_run_dir / "eval_set.jsonl"
+    prev_brief_path = previous_run_dir / "brief.md"
+    prev_agent_path = previous_run_dir / "agent_definition.yaml"
+    if not prev_eval_path.exists() or not prev_agent_path.exists():
+        raise FileNotFoundError("Previous run must contain eval_set.jsonl and agent_definition.yaml")
+
+    prev_cases = load_eval_set(prev_eval_path)
+    brief_text = prev_brief_path.read_text(encoding="utf-8") if prev_brief_path.exists() else "Updated corpus agent"
+    tracker = BudgetTracker(config.budget)
+    active_provider = provider or create_provider(config, tracker=tracker)
+
+    # Re-index updated corpus & regenerate definition
+    inv, man, ret = index_corpus(
+        source_dir=documents_dir,
+        output_dir=output_dir / "index",
+        chunk_size=config.retrieval.chunk_size,
+        chunk_overlap=config.retrieval.chunk_overlap,
+        provider=active_provider if config.retrieval.use_embeddings else None,
+    )
+    req = run_intake_interview(brief_text, inv, man, ret, active_provider, mode="unattended", output_dir=output_dir)
+    grounding = run_groundability_guard(req, ret, active_provider, output_dir=output_dir)
+    new_def, _ = generate_agent_definition(req, grounding, inv, active_provider, brief=brief_text, output_dir=output_dir)
+
+    csv_paths = _bundle_portable_csvs(inv, output_dir)
+    chunks_by_id = {c.chunk_id: c for c in man.chunks}
+    runner = GenericAgentRunner(new_def, ret, active_provider, csv_paths=csv_paths)
+    traces = [runner.ask(c.question, iteration=0) for c in prev_cases]
+    new_sc = score_iteration(
+        0,
+        prev_cases,
+        traces,
+        chunks_by_id,
+        active_provider,
+        judge_model=(config.judge_model if config.provider != "mock" else None),
+    )
+
+    prev_sc_path = previous_run_dir / "iterations" / "iteration_0_scorecard.json"
+    prev_passed: set[str] = set()
+    prev_score = 0.0
+    if prev_sc_path.exists():
+        prev_sc = IterationScorecard.model_validate_json(prev_sc_path.read_text(encoding="utf-8"))
+        prev_passed = {c.case_id for c in prev_sc.cases if c.passed}
+        prev_score = prev_sc.mean_score
+
+    new_passed = {c.case_id for c in new_sc.cases if c.passed}
+    broken_cases = sorted(prev_passed - new_passed)
+    fixed_cases = sorted(new_passed - prev_passed)
+    summary = {
+        "previous_score": prev_score,
+        "new_score": new_sc.mean_score,
+        "delta": round(new_sc.mean_score - prev_score, 4),
+        "broken_cases": broken_cases,
+        "fixed_cases": fixed_cases,
+        "total_cases": len(prev_cases),
+    }
+    (output_dir / "regression_report.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    md_lines = [
+        "# ForgeAI Document Regression Report",
+        "",
+        f"- **Previous Score:** `{summary['previous_score']}`",
+        f"- **Updated Corpus Score:** `{summary['new_score']}`",
+        f"- **Score Delta:** `{summary['delta']}`",
+        f"- **Newly Broken Cases ({len(broken_cases)}):** `{broken_cases}`",
+        f"- **Fixed Cases ({len(fixed_cases)}):** `{fixed_cases}`",
+    ]
+    (output_dir / "regression_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    return summary
+
+
+def compare_with_baseline(
+    *,
+    factory_agent_yaml: Path,
+    baseline_agent_yaml: Path,
+    eval_set_path: Path,
+    index_dir: Path,
+    config: ForgeAIConfig,
+    output_dir: Path | None = None,
+    provider: LLMProvider | None = None,
+) -> dict[str, object]:
+    """Stretch Goal #4: Compare ForgeAI-generated agent against a hand-authored baseline on identical evals."""
+    import json
+
+    cases = load_eval_set(eval_set_path)
+    active_provider = provider or create_provider(config)
+    retriever = HybridRetriever.load(index_dir, provider=active_provider if config.retrieval.use_embeddings else None)
+    chunks_by_id = dict(retriever.chunk_by_id)
+    judge_model_arg = config.judge_model if config.provider != "mock" else None
+
+    factory_runner = GenericAgentRunner.from_agent_path(factory_agent_yaml, active_provider, index_dir=index_dir)
+    baseline_def = load_agent_definition(baseline_agent_yaml)
+    baseline_runner = GenericAgentRunner(baseline_def, retriever, active_provider, csv_paths=factory_runner.tool_executor.csv_paths)
+
+    f_sc = score_iteration(0, cases, [factory_runner.ask(c.question) for c in cases], chunks_by_id, active_provider, judge_model=judge_model_arg)
+    b_sc = score_iteration(0, cases, [baseline_runner.ask(c.question) for c in cases], chunks_by_id, active_provider, judge_model=judge_model_arg)
+
+    f_pass = {c.case_id for c in f_sc.cases if c.passed}
+    b_pass = {c.case_id for c in b_sc.cases if c.passed}
+    result = {
+        "factory_score": f_sc.mean_score,
+        "baseline_score": b_sc.mean_score,
+        "factory_only_wins": sorted(f_pass - b_pass),
+        "baseline_only_wins": sorted(b_pass - f_pass),
+        "total_cases": len(cases),
+    }
+    if output_dir is not None:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "baseline_comparison.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        (output_dir / "baseline_comparison.md").write_text(
+            "# Factory vs. Human Baseline Comparison\n\n"
+            f"- **Factory Score:** `{f_sc.mean_score:.4f}` ({len(f_pass)}/{len(cases)})\n"
+            f"- **Human Baseline Score:** `{b_sc.mean_score:.4f}` ({len(b_pass)}/{len(cases)})\n"
+            f"- **Where Factory Wins:** `{sorted(f_pass - b_pass)}`\n"
+            f"- **Where Human Baseline Wins:** `{sorted(b_pass - f_pass)}`\n",
+            encoding="utf-8",
+        )
+    return result

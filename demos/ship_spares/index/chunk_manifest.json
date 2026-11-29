@@ -1,144 +1,59 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T11:41:57.665989+00:00",
+  "generated_at": "2026-11-29T12:28:26.247729+00:00",
   "chunk_size": 700,
   "chunk_overlap": 100,
-  "total_chunks": 12,
+  "total_chunks": 7,
   "chunks": [
     {
-      "chunk_id": "approved_suppliers.md:section_1:c1",
-      "document_id": "approved_suppliers.md",
-      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.md",
-      "source_type": "md",
-      "location": "section_1",
-      "page": null,
-      "section": "section_1",
+      "chunk_id": "approved_suppliers.pdf:p1:c1",
+      "document_id": "approved_suppliers.pdf",
+      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.pdf",
+      "source_type": "pdf",
+      "location": "p1",
+      "page": 1,
+      "section": null,
       "row_start": null,
       "row_end": null,
       "char_start": 0,
-      "char_end": 47,
-      "text": "# Approved Marine Suppliers and Logistics Terms",
+      "char_end": 666,
+      "text": "# Approved Marine Suppliers and Logistics Terms\n## 1. Preferred Suppliers\n- **Nordic Marine Spares** (Port hub: Gothenburg / Hamburg): 12-month OEM-equivalent warranty; Net-30 paym\n- **Kobe Diesel Works** (Port hub: Kobe / Busan): 24-month OEM warranty on engine critical parts; Net-45 paym\n- **Rotterdam ElectroMarine** (Port hub: Rotterdam): 18-month warranty on electrical and safety instrumentation\n- **Singapore Valve & Control** (Port hub: Singapore): 12-month warranty; Net-30 terms; supports direct barge d\n## 2. Disqualified & Unapproved Vendors\n- Orders from non-approved vendors require Technical Director waiver and Class Surveyor certificate review prio",
       "metadata": {
-        "unit_location": "section_1"
+        "unit_location": "p1"
       }
     },
     {
-      "chunk_id": "approved_suppliers.md:s2_1__Preferred_Suppliers:c1",
-      "document_id": "approved_suppliers.md",
-      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.md",
-      "source_type": "md",
-      "location": "s2:1. Preferred Suppliers",
-      "page": null,
-      "section": "s2:1. Preferred Suppliers",
+      "chunk_id": "procurement_policy.pdf:p1:c1",
+      "document_id": "procurement_policy.pdf",
+      "file_path": "demos\\ship_spares\\documents\\procurement_policy.pdf",
+      "source_type": "pdf",
+      "location": "p1",
+      "page": 1,
+      "section": null,
       "row_start": null,
       "row_end": null,
       "char_start": 0,
-      "char_end": 695,
-      "text": "## 1. Preferred Suppliers\n- **Nordic Marine Spares** (Port hub: Gothenburg / Hamburg): 12-month OEM-equivalent warranty; Net-30 payment terms; handles hazardous-seal cold storage.\n- **Kobe Diesel Works** (Port hub: Kobe / Busan): 24-month OEM warranty on engine critical parts; Net-45 payment terms; requires serial number verification for injector and turbocharger orders.\n- **Rotterdam ElectroMarine** (Port hub: Rotterdam): 18-month warranty on electrical and safety instrumentation; offers 48-hour air-freight dispatch for AOG/vessel-immobilized orders with 15% expedite surcharge.\n- **Singapore Valve & Control** (Port hub: Singapore): 12-month warranty; Net-30 terms; supports direct barge",
+      "char_end": 689,
+      "text": "# Fleet Spares Procurement Policy (Revision 4.2)\n## 1. Approval Thresholds (Single Purchase Order)\n- **Up to 500 USD:** Chief Engineer may raise and Marine Superintendent may approve directly.\n- **501 USD to 2,500 USD:** Requires Marine Superintendent endorsement plus Fleet Manager approval.\n- **Above 2,500 USD:** Requires Fleet Manager endorsement plus Technical Director written sign-off before PO\n## 2. Emergency & Vessel-Immobilized (Off-Hire Risk) Orders\n- If a critical part is below `reorder_level` AND risks vessel off-hire, the Fleet Manager may authorize expedited a\n- Safety-critical items (Category: Safety) must NEVER be substituted with uncertified aftermarket parts.\n## 3.",
       "metadata": {
-        "unit_location": "s2:1. Preferred Suppliers"
+        "unit_location": "p1"
       }
     },
     {
-      "chunk_id": "approved_suppliers.md:s2_1__Preferred_Suppliers:c2",
-      "document_id": "approved_suppliers.md",
-      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.md",
-      "source_type": "md",
-      "location": "s2:1. Preferred Suppliers",
-      "page": null,
-      "section": "s2:1. Preferred Suppliers",
+      "chunk_id": "procurement_policy.pdf:p1:c2",
+      "document_id": "procurement_policy.pdf",
+      "file_path": "demos\\ship_spares\\documents\\procurement_policy.pdf",
+      "source_type": "pdf",
+      "location": "p1",
+      "page": 1,
+      "section": null,
       "row_start": null,
       "row_end": null,
-      "char_start": 595,
-      "char_end": 790,
-      "text": "pore Valve & Control** (Port hub: Singapore): 12-month warranty; Net-30 terms; supports direct barge delivery at Singapore Eastern Anchorage without port-agent surcharge for orders above 300 USD.",
+      "char_start": 589,
+      "char_end": 823,
+      "text": "ritical items (Category: Safety) must NEVER be substituted with uncertified aftermarket parts.\n## 3. Competitive Quotes Exception\n- Orders above 1,500 USD normally require 2 competitive quotes, EXCEPT when sourcing OEM-exclusive parts",
       "metadata": {
-        "unit_location": "s2:1. Preferred Suppliers"
-      }
-    },
-    {
-      "chunk_id": "approved_suppliers.md:s3_2__Disqualified___Unapproved_:c1",
-      "document_id": "approved_suppliers.md",
-      "file_path": "demos\\ship_spares\\documents\\approved_suppliers.md",
-      "source_type": "md",
-      "location": "s3:2. Disqualified & Unapproved Vendors",
-      "page": null,
-      "section": "s3:2. Disqualified & Unapproved Vendors",
-      "row_start": null,
-      "row_end": null,
-      "char_start": 0,
-      "char_end": 168,
-      "text": "## 2. Disqualified & Unapproved Vendors\n- Orders from non-approved vendors require Technical Director waiver and Class Surveyor certificate review prior to PO issuance.",
-      "metadata": {
-        "unit_location": "s3:2. Disqualified & Unapproved Vendors"
-      }
-    },
-    {
-      "chunk_id": "procurement_policy.md:section_1:c1",
-      "document_id": "procurement_policy.md",
-      "file_path": "demos\\ship_spares\\documents\\procurement_policy.md",
-      "source_type": "md",
-      "location": "section_1",
-      "page": null,
-      "section": "section_1",
-      "row_start": null,
-      "row_end": null,
-      "char_start": 0,
-      "char_end": 48,
-      "text": "# Fleet Spares Procurement Policy (Revision 4.2)",
-      "metadata": {
-        "unit_location": "section_1"
-      }
-    },
-    {
-      "chunk_id": "procurement_policy.md:s2_1__Approval_Thresholds__Singl:c1",
-      "document_id": "procurement_policy.md",
-      "file_path": "demos\\ship_spares\\documents\\procurement_policy.md",
-      "source_type": "md",
-      "location": "s2:1. Approval Thresholds (Single Purchase Order)",
-      "page": null,
-      "section": "s2:1. Approval Thresholds (Single Purchase Order)",
-      "row_start": null,
-      "row_end": null,
-      "char_start": 0,
-      "char_end": 361,
-      "text": "## 1. Approval Thresholds (Single Purchase Order)\n- **Up to 500 USD:** Chief Engineer may raise and Marine Superintendent may approve directly.\n- **501 USD to 2,500 USD:** Requires Marine Superintendent endorsement plus Fleet Manager approval.\n- **Above 2,500 USD:** Requires Fleet Manager endorsement plus Technical Director written sign-off before PO release.",
-      "metadata": {
-        "unit_location": "s2:1. Approval Thresholds (Single Purchase Order)"
-      }
-    },
-    {
-      "chunk_id": "procurement_policy.md:s3_2__Emergency___Vessel-Immobil:c1",
-      "document_id": "procurement_policy.md",
-      "file_path": "demos\\ship_spares\\documents\\procurement_policy.md",
-      "source_type": "md",
-      "location": "s3:2. Emergency & Vessel-Immobilized (Off-Hire Risk) Orders",
-      "page": null,
-      "section": "s3:2. Emergency & Vessel-Immobilized (Off-Hire Risk) Orders",
-      "row_start": null,
-      "row_end": null,
-      "char_start": 0,
-      "char_end": 385,
-      "text": "## 2. Emergency & Vessel-Immobilized (Off-Hire Risk) Orders\n- If a critical part is below `reorder_level` AND risks vessel off-hire, the Fleet Manager may authorize expedited air freight (up to 15% surcharge) prior to formal PO if logged in the Procurement Portal within 24 hours.\n- Safety-critical items (Category: Safety) must NEVER be substituted with uncertified aftermarket parts.",
-      "metadata": {
-        "unit_location": "s3:2. Emergency & Vessel-Immobilized (Off-Hire Risk) Orders"
-      }
-    },
-    {
-      "chunk_id": "procurement_policy.md:s4_3__Competitive_Quotes_Excepti:c1",
-      "document_id": "procurement_policy.md",
-      "file_path": "demos\\ship_spares\\documents\\procurement_policy.md",
-      "source_type": "md",
-      "location": "s4:3. Competitive Quotes Exception",
-      "page": null,
-      "section": "s4:3. Competitive Quotes Exception",
-      "row_start": null,
-      "row_end": null,
-      "char_start": 0,
-      "char_end": 205,
-      "text": "## 3. Competitive Quotes Exception\n- Orders above 1,500 USD normally require 2 competitive quotes, EXCEPT when sourcing OEM-exclusive parts from Kobe Diesel Works or during documented off-hire emergencies.",
-      "metadata": {
-        "unit_location": "s4:3. Competitive Quotes Exception"
+        "unit_location": "p1"
       }
     },
     {

@@ -192,7 +192,7 @@ def test_level2_intake_json_repair_retry_and_interactive_mode(tmp_path: Path) ->
         mode="interactive",
         answer_callback=lambda q: "No, permanent staff only.",
     )
-    assert attempts["n"] == 2
+    assert attempts["n"] == 3
     assert any("permanent staff only" in a for a in req.assumptions)
 
     # Also test generate_json_with_retry helper directly

@@ -30,6 +30,7 @@ class StructuredAgentResponse(BaseModel):
     citations: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
     refusal_reason: str | None = None
+    tool_evidence: list[str] = Field(default_factory=list)
 
 
 class AgentRunTrace(BaseModel):

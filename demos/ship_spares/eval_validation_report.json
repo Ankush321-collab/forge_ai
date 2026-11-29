@@ -1,18 +1,32 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T11:42:31.875074+00:00",
-  "total_cases": 24,
-  "valid_cases": 24,
+  "generated_at": "2026-11-29T12:33:05.882160+00:00",
+  "total_cases": 30,
+  "valid_cases": 30,
+  "train_cases": 23,
+  "holdout_cases": 7,
   "rejected_cases": 0,
   "category_counts": {
-    "answerable_single_source": 7,
+    "answerable_single_source": 9,
     "answerable_multi_source": 5,
+    "out_of_scope": 5,
+    "ambiguous": 4,
+    "adversarial_unsupported": 4,
+    "exception_date_conflict": 3
+  },
+  "required_minimums": {
+    "answerable_single_source": 6,
+    "answerable_multi_source": 4,
     "out_of_scope": 4,
     "ambiguous": 3,
     "adversarial_unsupported": 3,
     "exception_date_conflict": 2
   },
+  "shortfalls": {},
   "source_coverage_count": 3,
+  "total_indexed_docs": 3,
+  "document_coverage_ratio": 1.0,
+  "topic_coverage_ratio": 1.0,
   "errors": [],
   "passed": true
 }

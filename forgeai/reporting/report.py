@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from forgeai.schemas.agent import AgentDefinition
 from forgeai.schemas.evals import EvalValidationReport
@@ -29,6 +29,13 @@ def build_final_report(
     accepted_scorecard: IterationScorecard | None = None,
     holdout_scorecard: IterationScorecard | None = None,
     single_model_judge: bool = False,
+    tournament_results: list[dict[str, Any]] | None = None,
+    run_status: Literal["completed", "incomplete", "failed"] = "completed",
+    quality_status: Literal["passed", "needs_review", "not_evaluated"] | None = None,
+    status_reasons: list[str] | None = None,
+    generation_mode: Literal["llm", "fallback", "failed"] = "llm",
+    stage_errors: list[dict[str, str]] | None = None,
+    output_contract_notes: str = "",
     output_dir: Path | None = None,
 ) -> FinalReport:
     """Assemble honest final JSON and Markdown reports surfacing all unresolved failures."""
@@ -71,22 +78,58 @@ def build_final_report(
         "Iteration 0 represents the unpatched baseline; up to 3 optimization iterations (4 total scorecards) are permitted, with automatic rollback on regression.",
         "Hybrid judge scores combine deterministic checks with LLM-as-a-judge assessments, which can still miss subtle domain nuances.",
     ]
+    if eval_validation.shortfalls:
+        limitations.append(
+            f"Evaluation category/coverage shortfalls detected ({eval_validation.shortfalls}); eval_validation.passed=False."
+        )
+    if eval_validation.valid_cases > 0 and not eval_validation.passed:
+        limitations.append(
+            "WARNING: Pipeline status is INCOMPLETE because eval coverage failed validation; any score shown is diagnostic only."
+        )
+    if generation_mode == "fallback":
+        limitations.append(
+            "Agent definition fell back to deterministic prompt generation due to model/lint issues."
+        )
     if budget_exhausted:
         limitations.append(
             "Optimization stopped due to configured budget exhaustion; further iterations might alter scores."
         )
+
+    if quality_status is not None:
+        resolved_quality = quality_status
+    elif run_status != "completed" or not scorecards or not eval_validation.passed:
+        resolved_quality = "not_evaluated"
+    elif len(unresolved) > 0:
+        resolved_quality = "needs_review"
+    else:
+        resolved_quality = "passed"
+
+    merged_reasons = list(status_reasons or [])
+    if resolved_quality == "needs_review":
+        review_msg = (
+            f"Needs review: {len(unresolved)} unresolved evaluation failure(s) remain across train/holdout splits."
+        )
+        if review_msg not in merged_reasons:
+            merged_reasons.append(review_msg)
+
+    contract_notes = output_contract_notes or (
+        "All agents enforce the product-wide JSON envelope "
+        "{\"answer\", \"citations\", \"confidence\", \"refusal_reason\", \"tool_evidence\"} "
+        "for deterministic contract validation; requested output formatting applies inside `answer`."
+    )
 
     report = FinalReport(
         run_id=run_id,
         agent_name=definition.name,
         brief_summary=requirements.brief_summary,
         selected_tools=definition.tools,
+        tool_decisions=definition.tool_decisions,
         capability_gaps=grounding.capability_gaps,
         eval_distribution=eval_validation.category_counts,
         iterations_completed=max(0, len(scorecards) - 1),
         initial_score=initial_score,
         final_score=final_score,
-        optimization_score=final_score,
+        optimization_score=final_score if scorecards else None,
         holdout_score=holdout_score,
         per_category_scores=final_card.category_scores if final_card else {},
         holdout_category_scores=holdout_scorecard.category_scores if holdout_scorecard else {},
@@ -94,8 +137,15 @@ def build_final_report(
         budget_used=budget_used,
         budget_exhausted=budget_exhausted,
         stop_reason=stop_reason,
+        run_status=run_status,
+        quality_status=resolved_quality,
+        status_reasons=merged_reasons,
+        generation_mode=generation_mode,
+        stage_errors=list(stage_errors or []),
+        output_contract_notes=contract_notes,
         single_model_judge=single_model_judge,
         judge_defense_notes=judge_defense_notes,
+        tournament_results=tournament_results or [],
         artifact_links=artifact_links,
         eval_limitations=limitations,
     )
@@ -123,6 +173,9 @@ def render_final_report_markdown(
         f"# ForgeAI Final Report — {report.agent_name}",
         "",
         f"- **Run ID:** `{report.run_id}`",
+        f"- **Run Status (Pipeline):** `{report.run_status.upper()}`",
+        f"- **Agent Quality Status:** `{report.quality_status.upper()}`",
+        f"- **Generation Mode:** `{report.generation_mode}`",
         f"- **Brief Summary:** {report.brief_summary}",
         f"- **Selected Tools:** `{', '.join(report.selected_tools) or 'none'}`",
         f"- **Initial Score (Iteration 0 Baseline):** `{report.initial_score:.4f}`",
@@ -132,9 +185,29 @@ def render_final_report_markdown(
         f"- **Stop Reason:** {report.stop_reason}",
         f"- **Budget Exhausted:** `{report.budget_exhausted}`",
         "",
-        "## Groundability & Capability Gaps",
     ]
+    if report.status_reasons:
+        lines.append("## Readiness / Status Warnings")
+        lines.extend([f"- {r}" for r in report.status_reasons])
+        lines.append("")
+    if report.stage_errors:
+        lines.append("## Stage Errors & Fallbacks")
+        for err in report.stage_errors:
+            lines.append(f"- `{err.get('stage', 'unknown')}`: {err.get('error', '')}")
+        lines.append("")
+    if report.output_contract_notes:
+        lines.append("## Output Contract Notes")
+        lines.append(f"- {report.output_contract_notes}")
+        lines.append("")
+    lines.append("## Groundability & Capability Gaps")
     lines.extend([f"- {g}" for g in report.capability_gaps] or ["- (no corpus gaps detected)"])
+
+    if report.tool_decisions:
+        lines.extend(["", "## Tool Selection Decisions & Evidence"])
+        for dec in report.tool_decisions:
+            state = "ATTACHED" if dec.attached else "OMITTED"
+            sigs = ", ".join(dec.evidence_signals) or "none"
+            lines.append(f"- `{dec.tool_name}` (**{state}**): {dec.rationale} (signals: {sigs})")
 
     lines.extend(["", "## Evaluation Set Distribution"])
     for cat, count in sorted(report.eval_distribution.items()):
@@ -183,6 +256,15 @@ def render_final_report_markdown(
     lines.extend(["", "## Judge Defenses & Transparency"])
     for note in report.judge_defense_notes:
         lines.append(f"- {note}")
+
+    if report.tournament_results:
+        lines.extend(["", "## Prompt Tournament Comparison"])
+        for tr in report.tournament_results:
+            winner_tag = " **(WINNER)**" if tr.get("winner") else ""
+            lines.append(
+                f"- `{tr.get('candidate_id')}`{winner_tag}: mean_score=`{tr.get('mean_score', 0.0):.4f}`, "
+                f"passed=`{tr.get('passed_cases', 0)}/{tr.get('total_cases', 0)}`"
+            )
 
     lines.extend(["", "## Limitations & Review Notes"])
     for lim in report.eval_limitations:

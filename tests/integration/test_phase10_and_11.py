@@ -24,14 +24,17 @@ def test_phase10_committed_demos_artifacts_and_tool_divergence() -> None:
 
     required_files = [
         "brief.md",
+        "document_synthesis_prompt.md",
         "requirements.json",
         "groundability_report.json",
         "agent_definition.yaml",
         "eval_generation_prompt.md",
         "eval_set.jsonl",
+        "eval_holdout.jsonl",
         "final_report.md",
         "sample_chat_transcript.md",
         "iterations/iteration_0_scorecard.json",
+        "iterations/holdout_scorecard.json",
     ]
     for demo_dir in (hr_dir, spares_dir):
         assert (demo_dir / "documents").is_dir()

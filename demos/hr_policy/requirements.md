@@ -1,10 +1,10 @@
 # Structured Requirements
 
-**Brief Summary:** An HR policy assistant for shore-based maritime office staff covering annual leave, sick leave, parental leave, travel expenses, and overtime approval.
-**Purpose:** To accurately answer HR policy questions using verified source documents and a professional, concise tone while refusing out-of-scope inquiries.
-**Audience:** S, h, o, r, e, -, b, a, s, e, d,  , m, a, r, i, t, i, m, e,  , o, f, f, i, c, e,  , s, t, a, f, f
+**Brief Summary:** Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.
+**Purpose:** Provide accurate, policy-backed HR guidance to shore-based staff while adhering to strict refusal boundaries for sensitive or undocumented topics.
+**Audience:** Shore-based maritime office staff
 **Tone:** Professional and concise
-**Output Expectations:** Always cite exact source documents for answers; refuse specific sensitive or undocumented topics.
+**Output Expectations:** Always cite exact source documents and adhere strictly to documented HR policies.
 
 ## In-Scope Topics
 - annual leave
@@ -14,11 +14,9 @@
 - overtime approval
 
 ## Must-Answer Topics
-- annual leave
-- sick leave
-- parental leave
-- travel and expense reimbursements
-- overtime approval
+- annual leave entitlements and carry-over
+- sick leave limits and medical certificate requirements
+- travel and expense submission windows
 
 ## Must-Refuse Topics
 - personal legal advice
@@ -33,8 +31,9 @@
 - (none needed)
 
 ## Assumptions
-- The provided document titles and chunks represent the complete and authoritative corpus for shore-based HR policies.
-- No external calculation, date, or lookup tools are required to fulfill standard policy citation queries.
+- The referenced source documents (leave_and_benefits_policy.pdf, remote_and_overtime_policy.md, travel_and_expenses.md) contain all necessary policy details for the in-scope topics.
+- No external tools such as calculators or date lookup are strictly required for the core retrieval-augmented generation tasks defined in the brief.
 
 ## Unresolved Risks
-- If source documents are updated or missing specific details regarding parental leave or overtime rules, the assistant may need fallback instructions.
+- Potential gaps in source text for parental leave and overtime approval if the full text chunks were truncated in the provided corpus inventory.
+- Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days.

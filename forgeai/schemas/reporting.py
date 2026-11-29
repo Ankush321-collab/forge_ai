@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from forgeai.schemas.agent import ToolSelectionDecision
 from forgeai.schemas.common import SCHEMA_VERSION, utc_now_iso
 
 
@@ -44,6 +45,7 @@ class FinalReport(BaseModel):
     agent_name: str
     brief_summary: str
     selected_tools: list[str] = Field(default_factory=list)
+    tool_decisions: list[ToolSelectionDecision] = Field(default_factory=list)
     capability_gaps: list[str] = Field(default_factory=list)
     eval_distribution: dict[str, int] = Field(default_factory=dict)
     iterations_completed: int = Field(ge=0)
@@ -57,7 +59,14 @@ class FinalReport(BaseModel):
     budget_used: dict[str, Any] = Field(default_factory=dict)
     budget_exhausted: bool = False
     stop_reason: str = ""
+    run_status: Literal["completed", "incomplete", "failed"] = "completed"
+    quality_status: Literal["passed", "needs_review", "not_evaluated"] = "not_evaluated"
+    status_reasons: list[str] = Field(default_factory=list)
+    generation_mode: Literal["llm", "fallback", "failed"] = "llm"
+    stage_errors: list[dict[str, str]] = Field(default_factory=list)
+    output_contract_notes: str = ""
     single_model_judge: bool = False
     judge_defense_notes: list[str] = Field(default_factory=list)
+    tournament_results: list[dict[str, Any]] = Field(default_factory=list)
     artifact_links: dict[str, str] = Field(default_factory=dict)
     eval_limitations: list[str] = Field(default_factory=list)

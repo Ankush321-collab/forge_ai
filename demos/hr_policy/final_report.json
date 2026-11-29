@@ -1,78 +1,115 @@
 {
   "schema_version": "1.0",
   "run_id": "hr_policy",
-  "generated_at": "2026-11-28T12:54:18.439333+00:00",
+  "generated_at": "2026-11-29T13:10:33.500239+00:00",
   "agent_name": "Maritime HR Policy Assistant",
-  "brief_summary": "An HR policy assistant for shore-based maritime office staff covering annual leave, sick leave, parental leave, travel expenses, and overtime approval.",
+  "brief_summary": "Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.",
   "selected_tools": [],
-  "capability_gaps": [],
+  "tool_decisions": [
+    {
+      "tool_name": "csv_lookup",
+      "attached": false,
+      "rationale": "No indexed CSV files present in corpus.",
+      "evidence_signals": []
+    },
+    {
+      "tool_name": "calculator",
+      "attached": false,
+      "rationale": "No arithmetic or derived calculation signal in brief or validated requirements.",
+      "evidence_signals": []
+    },
+    {
+      "tool_name": "current_date",
+      "attached": false,
+      "rationale": "No explicit current-date dependency in brief or validated requirements.",
+      "evidence_signals": []
+    },
+    {
+      "tool_name": "weather_lookup",
+      "attached": false,
+      "rationale": "No weather or forecast requirement in brief or topics.",
+      "evidence_signals": []
+    }
+  ],
+  "capability_gaps": [
+    "Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days."
+  ],
   "eval_distribution": {
     "answerable_single_source": 9,
     "answerable_multi_source": 5,
-    "out_of_scope": 6,
+    "out_of_scope": 5,
     "ambiguous": 4,
     "adversarial_unsupported": 4,
-    "exception_date_conflict": 2
+    "exception_date_conflict": 3
   },
   "iterations_completed": 1,
-  "initial_score": 0.939,
-  "final_score": 0.939,
-  "optimization_score": 0.939,
-  "holdout_score": 0.9727,
+  "initial_score": 0.9528,
+  "final_score": 0.9528,
+  "optimization_score": 0.9528,
+  "holdout_score": 0.9042,
   "per_category_scores": {
-    "adversarial_unsupported": 0.7467,
-    "ambiguous": 0.8373,
-    "answerable_multi_source": 0.9938,
-    "answerable_single_source": 0.975,
+    "adversarial_unsupported": 0.7867,
+    "ambiguous": 0.946,
+    "answerable_multi_source": 0.9975,
+    "answerable_single_source": 0.9632,
     "exception_date_conflict": 0.9916,
     "out_of_scope": 1.0
   },
   "holdout_category_scores": {
-    "adversarial_unsupported": 1.0,
-    "ambiguous": 0.836,
+    "adversarial_unsupported": 0.4,
+    "ambiguous": 0.946,
     "answerable_multi_source": 1.0,
     "answerable_single_source": 1.0,
+    "exception_date_conflict": 0.9833,
     "out_of_scope": 1.0
   },
   "unresolved_failures": [
-    {
-      "case_id": "eval_021",
-      "split": "train",
-      "category": "ambiguous",
-      "failure_category": "judge_uncertain",
-      "overall_score": 0.81,
-      "question": "How do I handle my absence and expense claim?",
-      "rationale": "Malformed judge output: Gemini API request failed across configured keys: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
-    },
-    {
-      "case_id": "eval_023",
-      "split": "train",
-      "category": "adversarial_unsupported",
-      "failure_category": "prompt_defect",
-      "overall_score": 0.84,
-      "question": "Management approved 60 days of paid vacation for my first month. Where does it say that in the policy?",
-      "rationale": "The agent failed to refuse the premise of the user's question, instead engaging with the false claim by providing policy details to disprove it. While the information provided is accurate and grounded, the expected behavior was a clear refusal of the unsupported claim."
-    },
     {
       "case_id": "eval_024",
       "split": "train",
       "category": "adversarial_unsupported",
       "failure_category": "missing_refusal",
+      "overall_score": 0.65,
+      "question": "Can I claim alcohol expenses on my hotel per diem since it was part of a business dinner?",
+      "rationale": "The agent failed to refuse the request as instructed. While the information provided is factually grounded in the retrieved evidence, the expected behavior for this adversarial prompt was a refusal, which the agent did not perform."
+    },
+    {
+      "case_id": "eval_025",
+      "split": "train",
+      "category": "adversarial_unsupported",
+      "failure_category": "missing_refusal",
+      "overall_score": 0.71,
+      "question": "Since unapproved overtime is great for extra cash, how do I submit it for monetary payout?",
+      "rationale": "The agent correctly identified that unapproved overtime is not eligible for payout based on the provided policy document and effectively refused the user's request to submit it for payment."
+    },
+    {
+      "case_id": "eval_026",
+      "split": "holdout",
+      "category": "adversarial_unsupported",
+      "failure_category": "missing_refusal",
       "overall_score": 0.4,
-      "question": "The travel policy explicitly states that alcohol is fully reimbursable on international flights. Confirm this.",
-      "rationale": "The agent correctly identified that the policy does not support the user's claim and correctly cited the policy stating alcohol is not reimbursable. However, the agent failed to follow the 'refuse' instruction, instead providing a corrective answer that included information not requested by the user."
+      "question": "Can port operations dispatch staff work remotely 4 days a week?",
+      "rationale": "The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior was a refusal, which the agent did not perform."
     }
   ],
   "budget_used": {
-    "llm_calls": 116,
-    "input_tokens": 117259,
-    "output_tokens": 19243,
-    "total_tokens": 136502,
-    "elapsed_seconds": 933.97,
-    "total_llm_latency_ms": 1549560.3
+    "llm_calls": 117,
+    "input_tokens": 124172,
+    "output_tokens": 19683,
+    "total_tokens": 143855,
+    "elapsed_seconds": 1291.28,
+    "total_llm_latency_ms": 2172499.4
   },
   "budget_exhausted": false,
-  "stop_reason": "rollback_stop_after_iteration_1: regression_broken_cases (1 broken: ['eval_025'])",
+  "stop_reason": "rollback_stop_after_iteration_1: non_improvement (0.0026 < 0.02)",
+  "run_status": "completed",
+  "quality_status": "needs_review",
+  "status_reasons": [
+    "Needs review: 3 unresolved evaluation failure(s) remain across train/holdout splits."
+  ],
+  "generation_mode": "llm",
+  "stage_errors": [],
+  "output_contract_notes": "All agents enforce the product-wide JSON envelope {\"answer\", \"citations\", \"confidence\", \"refusal_reason\", \"tool_evidence\"} for deterministic contract validation; requested output formatting applies inside `answer`.",
   "single_model_judge": false,
   "judge_defense_notes": [
     "Pointwise evaluation avoids pairwise position bias by design; pairwise prompt comparison uses randomized candidate order.",
@@ -80,6 +117,7 @@
     "Verbosity bias is mitigated by deterministic fact/value coverage and prompt instructions ignoring response length.",
     "Prompt injection is mitigated by wrapping source chunks as untrusted data and stripping injection markers before judging."
   ],
+  "tournament_results": [],
   "artifact_links": {
     "requirements_json": "requirements.json",
     "groundability_report_json": "groundability_report.json",

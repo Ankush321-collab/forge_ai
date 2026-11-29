@@ -38,10 +38,12 @@ class LLMResponse:
 
 @dataclass
 class BudgetTracker:
-    """Tracks cumulative LLM calls, tokens, and wall-clock latency."""
+    """Tracks cumulative LLM calls, tokens, per-stage deadlines, and total latency."""
 
     budget: BudgetConfig
     start_time: float = field(default_factory=time.monotonic)
+    stage_name: str = "init"
+    stage_start_time: float = field(default_factory=time.monotonic)
     llm_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
@@ -56,6 +58,44 @@ class BudgetTracker:
     def elapsed_seconds(self) -> float:
         return time.monotonic() - self.start_time
 
+    @property
+    def stage_elapsed_seconds(self) -> float:
+        return time.monotonic() - self.stage_start_time
+
+    def start_stage(self, stage_name: str) -> None:
+        """Reset per-stage timer and verify overall run budget has not expired."""
+        with self._lock:
+            self.stage_name = stage_name
+            self.stage_start_time = time.monotonic()
+        self.check_before_call()
+
+    def remaining_seconds(self) -> float:
+        """Return remaining seconds before either run latency or stage timeout expires."""
+        run_rem = self.budget.max_latency_seconds - self.elapsed_seconds
+        stage_rem = self.budget.stage_timeout_seconds - self.stage_elapsed_seconds
+        return min(run_rem, stage_rem)
+
+    def effective_timeout(self, requested_timeout: float) -> float:
+        """Clamp HTTP request timeout to remaining run/stage deadline; raise if exhausted."""
+        self.check_before_call()
+        rem = self.remaining_seconds()
+        if rem <= 0.0:
+            raise BudgetExhaustedError(f"Time deadline exhausted during stage '{self.stage_name}'")
+        return max(0.05, min(requested_timeout, rem))
+
+    def sleep_with_deadline(self, seconds: float) -> None:
+        """Sleep up to `seconds`, aborting immediately if run or stage budget expires."""
+        self.check_before_call()
+        rem = self.remaining_seconds()
+        if rem <= 0.0:
+            raise BudgetExhaustedError(f"Time deadline exhausted before retry in stage '{self.stage_name}'")
+        if seconds > rem:
+            time.sleep(max(0.0, rem))
+            raise BudgetExhaustedError(
+                f"Time deadline exhausted during retry backoff in stage '{self.stage_name}'"
+            )
+        time.sleep(seconds)
+
     def check_before_call(self) -> None:
         with self._lock:
             if self.llm_calls >= self.budget.max_llm_calls:
@@ -64,6 +104,10 @@ class BudgetTracker:
                 raise BudgetExhaustedError(f"Token budget reached ({self.budget.max_tokens})")
             if self.elapsed_seconds >= self.budget.max_latency_seconds:
                 raise BudgetExhaustedError(f"Latency budget reached ({self.budget.max_latency_seconds}s)")
+            if self.stage_elapsed_seconds >= self.budget.stage_timeout_seconds:
+                raise BudgetExhaustedError(
+                    f"Stage '{self.stage_name}' timeout reached ({self.budget.stage_timeout_seconds}s)"
+                )
 
     def record(self, resp: LLMResponse) -> None:
         with self._lock:
@@ -132,8 +176,9 @@ class GeminiProvider(LLMProvider):
             url = f"{self.BASE_URL}/{path}"
             current_payload = dict(payload)
             for attempt in range(3):
+                req_timeout = self.tracker.effective_timeout(self.timeout) if self.tracker else self.timeout
                 try:
-                    with httpx.Client(timeout=self.timeout) as client:
+                    with httpx.Client(timeout=req_timeout) as client:
                         resp = client.post(
                             url,
                             json=current_payload,
@@ -151,7 +196,11 @@ class GeminiProvider(LLMProvider):
                             continue
                     if resp.status_code in (429, 500, 502, 503, 504):
                         last_exc = RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
-                        time.sleep(3.0 * (attempt + 1))
+                        backoff = 3.0 * (attempt + 1)
+                        if self.tracker:
+                            self.tracker.sleep_with_deadline(backoff)
+                        else:
+                            time.sleep(backoff)
                         continue
                     if resp.status_code >= 400:
                         raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
@@ -159,11 +208,17 @@ class GeminiProvider(LLMProvider):
                     if isinstance(data, dict):
                         return data
                     raise ValueError("Unexpected non-dict JSON from Gemini API")
+                except BudgetExhaustedError:
+                    raise
                 except (httpx.HTTPError, ValueError, RuntimeError) as exc:
                     last_exc = exc
-                    if idx < len(self.api_keys) - 1:
+                    backoff = 1.5 * (attempt + 1) if isinstance(exc, httpx.TransportError) else 0.5
+                    if idx < len(self.api_keys) - 1 and not isinstance(exc, httpx.TransportError):
                         break
-                    time.sleep(0.5)
+                    if self.tracker:
+                        self.tracker.sleep_with_deadline(backoff)
+                    else:
+                        time.sleep(backoff)
         raise RuntimeError(f"Gemini API request failed across configured keys: {last_exc}")
 
     def generate(
@@ -290,7 +345,8 @@ class OllamaProvider(LLMProvider):
             payload["format"] = "json"
 
         t0 = time.perf_counter()
-        with httpx.Client(timeout=self.timeout) as client:
+        req_timeout = self.tracker.effective_timeout(self.timeout) if self.tracker else self.timeout
+        with httpx.Client(timeout=req_timeout) as client:
             resp = client.post(f"{self.base_url}/api/chat", json=payload)
             resp.raise_for_status()
             data = resp.json()

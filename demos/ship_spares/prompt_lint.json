@@ -1,3 +1,5 @@
 errors: []
+generation_error: null
 passed: true
+used_fallback: false
 warnings: []

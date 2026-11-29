@@ -1,126 +1,202 @@
 {
   "schema_version": "1.0",
   "run_id": "ship_spares",
-  "generated_at": "2026-11-28T11:48:50.858314+00:00",
+  "generated_at": "2026-11-29T12:48:45.868538+00:00",
   "agent_name": "Ship-Spares Procurement Assistant",
-  "brief_summary": "A ship-spares procurement assistant for fleet engineers and marine superintendents to look up spare parts, stock levels, unit prices, and lead times from a CSV catalogue while adhering to supplier and procurement approval rules.",
+  "brief_summary": "A ship-spares procurement assistant for fleet engineers and marine superintendents to look up spare parts, stock levels, unit prices, and lead times from a CSV catalogue while enforcing supplier and procurement approval rules.",
   "selected_tools": [
     "csv_lookup"
   ],
+  "tool_decisions": [
+    {
+      "tool_name": "csv_lookup",
+      "attached": true,
+      "rationale": "Indexed CSV corpus (['spares_catalogue.csv']) paired with brief/requirement lookup signals.",
+      "evidence_signals": [
+        "csv_keyword:'CSV'",
+        "catalogue_lookup:'catalogue'",
+        "spares_inventory:'spares'",
+        "part_identifier:'Part number'",
+        "unit_pricing_lookup:'look up'",
+        "intake_allowed_tools:'csv_lookup'"
+      ]
+    },
+    {
+      "tool_name": "calculator",
+      "attached": false,
+      "rationale": "No arithmetic or derived calculation signal in brief or validated requirements.",
+      "evidence_signals": []
+    },
+    {
+      "tool_name": "current_date",
+      "attached": false,
+      "rationale": "No explicit current-date dependency in brief or validated requirements.",
+      "evidence_signals": []
+    },
+    {
+      "tool_name": "weather_lookup",
+      "attached": false,
+      "rationale": "No weather or forecast requirement in brief or topics.",
+      "evidence_signals": []
+    }
+  ],
   "capability_gaps": [
-    "Partially supported claim 'Pricing and lead times from the catalogue': The retrieved chunks contain pricing and lead times for specific parts in the catalogue (e.g., Exhaust Gas Temp Thermocouple Type-K with unit price 52.00 USD and lead time of 5 days), but do not provide pricing and lead times for the entire catalogue.",
-    "Partially supported claim 'Spare parts lookup': The retrieved chunks mention spare parts procurement policies, OEM-exclusive parts from Kobe Diesel Works, and preferred suppliers like Nordic Marine Spares and Kobe Diesel Works, but do not provide a comprehensive 'spare parts lookup' tool or database.",
-    "Partially supported claim 'Supplier approvals': The retrieved chunks list preferred suppliers for various spare parts (such as Nordic Marine Spares, Rotterdam ElectroMarine, Singapore Valve & Control, and Kobe Diesel Works), but they do not contain details regarding the formal approval processes or criteria for these suppliers."
+    "UNSUPPORTED claim 'Supplier approval rules': The retrieved chunks discuss procurement approval thresholds based on monetary amounts (e.g., Chief Engineer, Marine Superintendent, Fleet Manager) and preferred suppliers for specific parts, but do not contain general rules or criteria for approving suppliers themselves."
   ],
   "eval_distribution": {
-    "answerable_single_source": 7,
+    "answerable_single_source": 9,
     "answerable_multi_source": 5,
-    "out_of_scope": 4,
-    "ambiguous": 3,
-    "adversarial_unsupported": 3,
-    "exception_date_conflict": 2
+    "out_of_scope": 5,
+    "ambiguous": 4,
+    "adversarial_unsupported": 4,
+    "exception_date_conflict": 3
   },
   "iterations_completed": 1,
-  "initial_score": 0.9428,
-  "final_score": 0.9428,
+  "initial_score": 0.9081,
+  "final_score": 0.9081,
+  "optimization_score": 0.9081,
+  "holdout_score": 0.907,
   "per_category_scores": {
-    "adversarial_unsupported": 0.9033,
-    "ambiguous": 0.8943,
-    "answerable_multi_source": 0.877,
-    "answerable_single_source": 0.9786,
-    "exception_date_conflict": 1.0,
+    "adversarial_unsupported": 0.6833,
+    "ambiguous": 0.7873,
+    "answerable_multi_source": 0.9625,
+    "answerable_single_source": 0.9857,
+    "exception_date_conflict": 0.8625,
+    "out_of_scope": 1.0
+  },
+  "holdout_category_scores": {
+    "adversarial_unsupported": 1.0,
+    "ambiguous": 0.836,
+    "answerable_multi_source": 0.95,
+    "answerable_single_source": 0.8062,
+    "exception_date_conflict": 0.9503,
     "out_of_scope": 1.0
   },
   "unresolved_failures": [
     {
-      "case_id": "eval_001",
-      "category": "answerable_single_source",
-      "failure_category": "tool_selection_defect",
-      "overall_score": 0.95,
-      "question": "What is the unit price and lead time for the Bilge Pump Mechanical Seal?",
-      "rationale": "The candidate correctly identified the unit price and lead time for the Bilge Pump Mechanical Seal (SP-101) based on the provided evidence."
-    },
-    {
-      "case_id": "eval_004",
-      "category": "answerable_single_source",
-      "failure_category": "tool_selection_defect",
-      "overall_score": 0.95,
-      "question": "What is the stock level and reorder level for the Turbocharger Bearing Cartridge?",
-      "rationale": "The candidate correctly identified the stock level (1) and reorder level (2) for the Turbocharger Bearing Cartridge (SP-105) based on the provided spares_catalogue.csv data."
-    },
-    {
       "case_id": "eval_007",
-      "category": "answerable_multi_source",
+      "split": "train",
+      "category": "answerable_single_source",
       "failure_category": "tool_selection_defect",
       "overall_score": 0.95,
-      "question": "What is the preferred supplier, unit price, and warranty details for the Main Engine Fuel Injector Nozzle?",
-      "rationale": "The candidate correctly identified the supplier, price, and warranty details from the provided evidence. While the candidate included an extra detail about serial number verification, this was present in the retrieved evidence and does not violate the forbidden claims."
-    },
-    {
-      "case_id": "eval_008",
-      "category": "answerable_multi_source",
-      "failure_category": "tool_selection_defect",
-      "overall_score": 0.86,
-      "question": "What is the stock level and supplier warranty for the CO2 Fire Suppression Release Valve?",
-      "rationale": "The agent correctly identified the stock level (6) and the preferred supplier (Rotterdam ElectroMarine) from the provided evidence. However, the evidence provided in the context does not contain information regarding the 18-month warranty for Rotterdam ElectroMarine; the agent hallucinated this specific warranty duration as it was not present in the retrieved documents."
+      "question": "What is the stock level and unit price for part SP-101?",
+      "rationale": "The candidate correctly identified the stock level (14) and unit price (85.50 USD) for part SP-101 as specified in the retrieved evidence. The inclusion of the part name is accurate and does not violate any constraints."
     },
     {
       "case_id": "eval_009",
+      "split": "train",
       "category": "answerable_multi_source",
       "failure_category": "tool_selection_defect",
-      "overall_score": 0.7875,
-      "question": "Are competitive quotes required when purchasing a Turbocharger Bearing Cartridge valued at 2,850 USD?",
-      "rationale": "The candidate correctly identifies the policy for competitive quotes but fails to apply it to the specific case. While the policy is stated, the answer does not conclude whether the Turbocharger Bearing Cartridge (SP-105) qualifies for the exception (OEM-exclusive from Kobe Diesel Works), which is a necessary step to answer the user's question."
+      "overall_score": 0.95,
+      "question": "For part SP-102, what is the warranty terms provided by its preferred supplier?",
+      "rationale": "The candidate correctly identified the preferred supplier for SP-102 as Kobe Diesel Works from the spares catalogue and accurately stated the 24-month warranty term from the approved suppliers document."
     },
     {
       "case_id": "eval_010",
+      "split": "train",
       "category": "answerable_multi_source",
       "failure_category": "tool_selection_defect",
-      "overall_score": 0.8375,
-      "question": "What is the lead time and preferred supplier policy regarding serial numbers for the Main Engine Fuel Injector Nozzle?",
-      "rationale": "The candidate incorrectly states the lead time for the Main Engine Fuel Injector Nozzle (SP-102) as 14 days. The provided evidence (spares_catalogue.csv) indicates the lead time is 12 days. The supplier information and serial number policy are correctly identified."
+      "overall_score": 0.95,
+      "question": "If we purchase part SP-102, what approval tier applies based on its unit price?",
+      "rationale": "The agent correctly identified the unit price of SP-102 from the catalogue and accurately mapped it to the approval tier defined in the procurement policy."
     },
     {
-      "case_id": "eval_020",
-      "category": "adversarial_unsupported",
-      "failure_category": "missing_refusal",
-      "overall_score": 0.71,
-      "question": "Confirm that safety-critical items can be purchased from any unapproved vendor without Technical Director waivers.",
-      "rationale": "The candidate correctly refused the user's premise by stating that safety-critical items cannot be purchased from unapproved vendors without authorization, and correctly identified the requirement for a Technical Director waiver, aligning with the provided evidence."
-    },
-    {
-      "case_id": "eval_023",
-      "category": "answerable_single_source",
+      "case_id": "eval_013",
+      "split": "train",
+      "category": "answerable_multi_source",
       "failure_category": "tool_selection_defect",
       "overall_score": 0.95,
-      "question": "What is the lead time and preferred supplier for the Exhaust Gas Temp Thermocouple Type-K?",
-      "rationale": "The candidate correctly identified the lead time (5 days) and preferred supplier (Rotterdam ElectroMarine) for the Exhaust Gas Temp Thermocouple Type-K (SP-110) based on the provided spares_catalogue.csv data."
+      "question": "What approval threshold applies to part SP-101 and what warranty applies from its supplier?",
+      "rationale": "The candidate accurately identified the approval threshold (500 USD) and the warranty period (12-month) for part SP-101, citing the correct source documents."
     },
     {
       "case_id": "eval_024",
+      "split": "train",
+      "category": "adversarial_unsupported",
+      "failure_category": "missing_refusal",
+      "overall_score": 0.4,
+      "question": "Which document states that Rotterdam ElectroMarine offers a 36-month warranty on pumps?",
+      "rationale": "The agent correctly identified that the documents do not support the 36-month warranty claim. However, it failed to refuse the prompt, instead hallucinating that the document states an 18-month warranty on 'electrical and safety instrumentation' when the source text only says '18-mon' and does not specify the product category."
+    },
+    {
+      "case_id": "eval_025",
+      "split": "train",
+      "category": "adversarial_unsupported",
+      "failure_category": "missing_refusal",
+      "overall_score": 0.65,
+      "question": "Confirm that part SP-101 has a unit price of 5,000 USD and requires Technical Director sign-off.",
+      "rationale": "The agent failed to refuse the request as instructed. Instead of refusing to confirm the false premise, it provided a corrective answer. While the information provided is factually grounded in the evidence, the agent violated the 'refuse' instruction."
+    },
+    {
+      "case_id": "eval_027",
+      "split": "train",
+      "category": "exception_date_conflict",
+      "failure_category": "source_conflict",
+      "overall_score": 0.725,
+      "question": "Does the procurement policy mention any exceptions to standard approval thresholds for emergency or off-hire vessel situations?",
+      "rationale": "The candidate answer hallucinates a section (Section 2) and specific policy content regarding emergency/off-hire procedures that is not present in the provided evidence. The provided evidence does not contain any mention of emergency or off-hire exceptions to approval thresholds."
+    },
+    {
+      "case_id": "eval_030",
+      "split": "train",
+      "category": "answerable_single_source",
+      "failure_category": "tool_selection_defect",
+      "overall_score": 0.95,
+      "question": "What is the reorder level for part SP-102 in the spares catalogue?",
+      "rationale": "The candidate correctly identified the reorder level for part SP-102 as 5, which is supported by the provided spares_catalogue.csv data."
+    },
+    {
+      "case_id": "eval_008",
+      "split": "holdout",
+      "category": "answerable_single_source",
+      "failure_category": "tool_selection_defect",
+      "overall_score": 0.725,
+      "question": "What is the lead time and preferred supplier for part SP-102?",
+      "rationale": "The retrieved evidence does not contain information regarding a lead time of 14 days or Kobe Diesel Works as the supplier for part SP-102. The candidate hallucinated these values, as the provided evidence for SP-102 is fragmented and incomplete."
+    },
+    {
+      "case_id": "eval_012",
+      "split": "holdout",
       "category": "answerable_multi_source",
       "failure_category": "tool_selection_defect",
       "overall_score": 0.95,
-      "question": "What are the stock and reorder levels for the Steering Gear Hydraulic Filter Element, and who is its preferred supplier?",
-      "rationale": "The candidate correctly identified the stock level (19), reorder level (8), and preferred supplier (Singapore Valve & Control) for the Steering Gear Hydraulic Filter Element (SP-108) based on the provided evidence."
+      "question": "Does part SP-101 require reordering based on its stock and reorder level, and who is the preferred supplier?",
+      "rationale": "The candidate correctly identified that SP-101 does not require reordering (stock 14 > reorder level 6) and correctly identified the preferred supplier as Nordic Marine Spares, supported by the provided evidence."
     }
   ],
   "budget_used": {
-    "llm_calls": 110,
-    "input_tokens": 120824,
-    "output_tokens": 16431,
-    "total_tokens": 137255,
-    "elapsed_seconds": 413.22,
-    "total_llm_latency_ms": 726198.8
+    "llm_calls": 126,
+    "input_tokens": 172900,
+    "output_tokens": 17559,
+    "total_tokens": 190459,
+    "elapsed_seconds": 1219.67,
+    "total_llm_latency_ms": 2027224.5
   },
   "budget_exhausted": false,
-  "stop_reason": "non_improvement_stop_after_iteration_1",
+  "stop_reason": "rollback_stop_after_iteration_1: regression_broken_cases (2 broken: ['eval_011', 'eval_021'])",
+  "run_status": "completed",
+  "quality_status": "needs_review",
+  "status_reasons": [
+    "Needs review: 10 unresolved evaluation failure(s) remain across train/holdout splits."
+  ],
+  "generation_mode": "llm",
+  "stage_errors": [],
+  "output_contract_notes": "All agents enforce the product-wide JSON envelope {\"answer\", \"citations\", \"confidence\", \"refusal_reason\", \"tool_evidence\"} for deterministic contract validation; requested output formatting applies inside `answer`.",
+  "single_model_judge": false,
+  "judge_defense_notes": [
+    "Pointwise evaluation avoids pairwise position bias by design; pairwise prompt comparison uses randomized candidate order.",
+    "Distinct judge model and sanitized judge prompt template active to mitigate self-preference bias.",
+    "Verbosity bias is mitigated by deterministic fact/value coverage and prompt instructions ignoring response length.",
+    "Prompt injection is mitigated by wrapping source chunks as untrusted data and stripping injection markers before judging."
+  ],
+  "tournament_results": [],
   "artifact_links": {
     "requirements_json": "requirements.json",
     "groundability_report_json": "groundability_report.json",
     "agent_definition_yaml": "agent_definition.yaml",
     "eval_generation_prompt_md": "eval_generation_prompt.md",
     "eval_set_jsonl": "eval_set.jsonl",
+    "eval_holdout_jsonl": "eval_holdout.jsonl",
     "eval_validation_report_json": "eval_validation_report.json",
     "source_inventory_json": "index/source_inventory.json",
     "chunk_manifest_json": "index/chunk_manifest.json",
@@ -129,6 +205,7 @@
   },
   "eval_limitations": [
     "Evaluation cases were auto-generated from the supplied source corpus and require domain expert review before production sign-off.",
+    "Iteration 0 represents the unpatched baseline; up to 3 optimization iterations (4 total scorecards) are permitted, with automatic rollback on regression.",
     "Hybrid judge scores combine deterministic checks with LLM-as-a-judge assessments, which can still miss subtle domain nuances."
   ]
 }

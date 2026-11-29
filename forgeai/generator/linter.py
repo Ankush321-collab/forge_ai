@@ -26,6 +26,8 @@ class LintResult:
     passed: bool
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    used_fallback: bool = False
+    generation_error: str | None = None
 
 
 def lint_agent_definition(definition: AgentDefinition) -> LintResult:

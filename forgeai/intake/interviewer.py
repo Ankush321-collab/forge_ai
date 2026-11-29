@@ -5,23 +5,109 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from forgeai.documents.retriever import HybridRetriever
 from forgeai.llm import LLMProvider, generate_json_with_retry
 from forgeai.registry.tools import SUPPORTED_TOOL_NAMES, select_tools_from_requirements
+from forgeai.resources import load_prompt_resource
 from forgeai.schemas.documents import ChunkManifest, SourceInventory
 from forgeai.schemas.requirements import RequirementsArtifact
 
-_PROMPT_PATH = Path("prompts/requirements.md")
-
 
 def _load_intake_system_prompt() -> str:
-    if _PROMPT_PATH.exists():
-        return _PROMPT_PATH.read_text(encoding="utf-8")
-    return (
-        "Extract structured requirements JSON (RequirementsArtifact) from the brief and corpus. "
-        "Ask at most 5 clarifying questions only when material ambiguity exists."
+    return load_prompt_resource("requirements.md")
+
+
+def _coerce_str_list(value: Any, *, default: list[str] | None = None) -> list[str]:
+    """Normalize string or sequence fields into a list[str] without splitting characters."""
+    if value is None:
+        return list(default) if default else []
+    if isinstance(value, str):
+        cleaned = value.strip()
+        return [cleaned] if cleaned else (list(default) if default else [])
+    if isinstance(value, (list, tuple, set)):
+        items = [str(item).strip() for item in value if str(item).strip()]
+        return items if items else (list(default) if default else [])
+    raise ValueError(f"Requirements list field expected str or list[str], got {type(value).__name__}")
+
+
+def _apply_clarifications_to_data(
+    provider: LLMProvider,
+    sys_prompt: str,
+    data: dict[str, Any],
+    answered_pairs: list[tuple[str, str]],
+) -> dict[str, Any]:
+    """Revise structured requirement fields using interactive clarification answers."""
+    if not answered_pairs:
+        return data
+    qa_lines = "\n".join(f"- Q: {q}\n  A: {a}" for q, a in answered_pairs)
+    revision_prompt = (
+        "Revise the structured requirements JSON below so the user's clarification answers directly update "
+        "purpose, brief_summary, audience, tone, output_expectations, in_scope_topics, must_answer_topics, "
+        "must_refuse_topics, and unresolved_risks (do NOT just leave them only in assumptions).\n\n"
+        f"CURRENT REQUIREMENTS JSON:\n{json.dumps(data, ensure_ascii=False, indent=2)}\n\n"
+        f"CLARIFICATION ANSWERS FROM USER:\n{qa_lines}\n\n"
+        "Return ONLY the revised full JSON object with the exact same keys."
     )
+    updated: dict[str, Any] = dict(data)
+    llm_applied = False
+    try:
+        revised = generate_json_with_retry(
+            provider,
+            revision_prompt,
+            system_prompt=sys_prompt,
+            temperature=0.1,
+            max_output_tokens=2048,
+            retries=1,
+        )
+        if isinstance(revised, dict) and (revised.get("purpose") or revised.get("in_scope_topics") is not None):
+            for key in (
+                "brief_summary",
+                "purpose",
+                "audience",
+                "tone",
+                "output_expectations",
+                "in_scope_topics",
+                "must_answer_topics",
+                "must_refuse_topics",
+                "allowed_tools",
+                "unresolved_risks",
+            ):
+                if key in revised and revised[key] is not None:
+                    updated[key] = revised[key]
+            llm_applied = True
+    except Exception:
+        llm_applied = False
+
+    if not llm_applied:
+        # Deterministic fallback revision so clarification answers visibly update structured fields
+        in_scope = _coerce_str_list(updated.get("in_scope_topics"))
+        must_ans = _coerce_str_list(updated.get("must_answer_topics"))
+        must_ref = _coerce_str_list(updated.get("must_refuse_topics"))
+        summary_additions: list[str] = []
+        for q, ans in answered_pairs:
+            ql = q.lower()
+            al = ans.lower()
+            if any(k in ql or k in al for k in ("refuse", "exclude", "out of scope", "not allow", "forbid")):
+                must_ref.append(ans)
+            elif any(k in ql for k in ("tone", "style", "formal", "concise")):
+                updated["tone"] = ans
+            elif any(k in ql for k in ("format", "output", "bullet", "table")):
+                updated["output_expectations"] = ans
+            elif any(k in ql for k in ("audience", "who", "role", "reader")):
+                updated["audience"] = [part.strip() for part in ans.split(",") if part.strip()] or [ans]
+            else:
+                in_scope.append(ans)
+                must_ans.append(ans)
+            summary_additions.append(ans)
+        if summary_additions:
+            base_purpose = str(updated.get("purpose") or "").strip()
+            updated["purpose"] = f"{base_purpose} ({'; '.join(summary_additions)})".strip()
+        updated["in_scope_topics"] = list(dict.fromkeys(in_scope))
+        updated["must_answer_topics"] = list(dict.fromkeys(must_ans))
+        updated["must_refuse_topics"] = list(dict.fromkeys(must_ref))
+    return updated
 
 
 def _corpus_preview(inventory: SourceInventory, manifest: ChunkManifest, retriever: HybridRetriever, brief: str) -> str:
@@ -85,42 +171,45 @@ def run_intake_interview(
     if not isinstance(data, dict):
         raise ValueError("Intake interviewer expected a JSON object")
 
-    questions = list(data.get("clarifying_questions") or [])[:capped_q]
-    assumptions = list(data.get("assumptions") or [])
-    risks = list(data.get("unresolved_risks") or [])
+    questions = _coerce_str_list(data.get("clarifying_questions"))[:capped_q]
+    assumptions = _coerce_str_list(data.get("assumptions"))
+    risks = _coerce_str_list(data.get("unresolved_risks"))
 
     if questions:
         if mode == "interactive" and answer_callback is not None:
-            answered_pairs: list[str] = []
+            answered_pairs: list[tuple[str, str]] = []
             for q in questions:
                 ans = answer_callback(q).strip()
                 if ans:
-                    answered_pairs.append(f"Clarification '{q}' -> {ans}")
+                    answered_pairs.append((q, ans))
+                    assumptions.append(f"Clarification '{q}' -> {ans}")
                 else:
                     assumptions.append(f"Unanswered question assumed default scope: {q}")
                     risks.append(f"Unresolved user question: {q}")
-            assumptions.extend(answered_pairs)
+            if answered_pairs:
+                data = _apply_clarifications_to_data(provider, sys_prompt, data, answered_pairs)
+                risks = _coerce_str_list(data.get("unresolved_risks"), default=risks)
         else:
             for q in questions:
                 assumptions.append(f"Unattended mode default assumption for: {q}")
                 risks.append(f"Clarifying question not answered by user: {q}")
 
     # Filter allowed_tools strictly against registry
-    raw_tools = [str(t) for t in (data.get("allowed_tools") or []) if str(t) in SUPPORTED_TOOL_NAMES]
+    raw_tools = [t for t in _coerce_str_list(data.get("allowed_tools")) if t in SUPPORTED_TOOL_NAMES]
 
     req = RequirementsArtifact(
         schema_version="1.0",
         brief_summary=str(data.get("brief_summary") or brief.strip()[:240]),
         purpose=str(data.get("purpose") or brief.strip()[:240]),
-        audience=[str(a) for a in (data.get("audience") or ["general users"])],
+        audience=_coerce_str_list(data.get("audience"), default=["general users"]),
         tone=str(data.get("tone") or "professional and concise"),
         output_expectations=str(
             data.get("output_expectations")
             or "structured JSON with citations and refusal reason when unsupported"
         ),
-        in_scope_topics=[str(x) for x in (data.get("in_scope_topics") or [])],
-        must_answer_topics=[str(x) for x in (data.get("must_answer_topics") or [])],
-        must_refuse_topics=[str(x) for x in (data.get("must_refuse_topics") or ["unsupported topics"])],
+        in_scope_topics=_coerce_str_list(data.get("in_scope_topics")),
+        must_answer_topics=_coerce_str_list(data.get("must_answer_topics")),
+        must_refuse_topics=_coerce_str_list(data.get("must_refuse_topics"), default=["unsupported topics"]),
         allowed_tools=raw_tools,
         assumptions=list(dict.fromkeys(assumptions)),
         clarifying_questions=questions,
@@ -181,3 +270,18 @@ def save_requirements(req: RequirementsArtifact, output_dir: Path) -> None:
         json.dumps(req.model_dump(), indent=2), encoding="utf-8"
     )
     (output_dir / "requirements.md").write_text(render_requirements_markdown(req), encoding="utf-8")
+
+
+def run_human_checkpoint(
+    req: RequirementsArtifact,
+    output_dir: Path,
+    *,
+    checkpoint_callback: Callable[[RequirementsArtifact], RequirementsArtifact] | None = None,
+) -> RequirementsArtifact:
+    """Allow a human reviewer to inspect, approve, or amend requirements before generation."""
+    save_requirements(req, output_dir)
+    if checkpoint_callback is not None:
+        updated = checkpoint_callback(req)
+        save_requirements(updated, output_dir)
+        return updated
+    return req

@@ -36,6 +36,15 @@ class AgentPolicies(BaseModel):
     never_invent_policy: bool = True
 
 
+class ToolSelectionDecision(BaseModel):
+    """Auditable record explaining why a registry tool was attached or omitted."""
+
+    tool_name: str
+    attached: bool
+    rationale: str
+    evidence_signals: list[str] = Field(default_factory=list)
+
+
 class AgentDefinition(BaseModel):
     """Declarative YAML schema for a ForgeAI-generated agent."""
 
@@ -44,5 +53,6 @@ class AgentDefinition(BaseModel):
     system_prompt: str = Field(..., min_length=1)
     retrieval: RetrievalProfile = Field(default_factory=RetrievalProfile)
     tools: list[str] = Field(default_factory=list)
+    tool_decisions: list[ToolSelectionDecision] = Field(default_factory=list)
     output_contract: OutputContractConfig = Field(default_factory=OutputContractConfig)
     policies: AgentPolicies = Field(default_factory=AgentPolicies)

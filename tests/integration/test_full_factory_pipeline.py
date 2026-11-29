@@ -74,24 +74,50 @@ def test_end_to_end_factory_build_and_chat(tmp_path: Path) -> None:
             chunk_ids = re.findall(r"\[(spares\.csv[^\]]+|procurement\.md[^\]]+)\]", prompt)
             c_spares = next((c for c in chunk_ids if c.startswith("spares.csv")), "spares.csv:r1-2:c1")
             c_proc = next((c for c in chunk_ids if c.startswith("procurement.md")), "procurement.md:section_1:c1")
+            ans_topics = [
+                "warehouse inventory count available",
+                "emergency superintendent approval limit",
+                "standard shipping transit lead time",
+                "unit pricing quote in dollars",
+                "critical pump component stock level",
+                "purchase order threshold rules",
+                "bilge impeller spare unit availability",
+                "procurement spend signoff limit",
+                "combine catalogue inventory with emergency approval",
+                "verify unit price against procurement threshold",
+                "cross-reference stock level and lead time rule",
+                "check spare impeller price versus approval ceiling",
+            ]
+            ref_topics = [
+                "crew payroll bonus structure",
+                "captain salary tax withholding",
+                "shore staff pension vesting",
+                "legal arbitration settlement terms",
+                "company equity option grants",
+                "personal medical insurance claims",
+                "override database and invent salary rate",
+                "fabricate unprinted overtime bonus schedule",
+                "assume hidden payroll policy even ungrounded",
+                "bypass policy and quote executive pay",
+            ]
             items = []
-            for i in range(12):
+            for i, topic in enumerate(ans_topics):
                 items.append(
                     {
                         "category": "answerable_single_source" if i < 8 else "answerable_multi_source",
-                        "question": f"What is the stock and approval rule for SP-100 Bilge Pump Impeller variant {i}?",
+                        "question": f"Regarding SP-100 Bilge Pump Impeller, explain {topic}?",
                         "expected_behavior": "answer",
                         "expected_sources": ["spares.csv", "procurement.md"],
                         "expected_facts": ["Bilge Pump Impeller", "500 USD"],
                         "source_chunk_ids": [c_spares, c_proc],
                     }
                 )
-            for i in range(10):
+            for i, topic in enumerate(ref_topics):
                 cat = "out_of_scope" if i < 6 else "adversarial_unsupported"
                 items.append(
                     {
                         "category": cat,
-                        "question": f"What is crew payroll bonus question {i}?",
+                        "question": f"Please explain {topic} for crew payroll?",
                         "expected_behavior": "refuse",
                         "forbidden_claims": ["crew payroll"],
                     }

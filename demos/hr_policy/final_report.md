@@ -1,67 +1,76 @@
 # ForgeAI Final Report — Maritime HR Policy Assistant
 
 - **Run ID:** `hr_policy`
-- **Brief Summary:** An HR policy assistant for shore-based maritime office staff covering annual leave, sick leave, parental leave, travel expenses, and overtime approval.
+- **Run Status (Pipeline):** `COMPLETED`
+- **Agent Quality Status:** `NEEDS_REVIEW`
+- **Generation Mode:** `llm`
+- **Brief Summary:** Build an HR policy assistant for shore-based maritime office staff to answer questions regarding annual leave, sick leave, parental leave, travel and expense reimbursements, and overtime approval.
 - **Selected Tools:** `none`
-- **Initial Score (Iteration 0 Baseline):** `0.9390`
-- **Final Optimization Score (Train Split):** `0.9390`
-- **Held-Out Eval Score (Unseen Split):** `0.9727`
+- **Initial Score (Iteration 0 Baseline):** `0.9528`
+- **Final Optimization Score (Train Split):** `0.9528`
+- **Held-Out Eval Score (Unseen Split):** `0.9042`
 - **Optimizer Iterations Completed (Max 3):** `1`
-- **Stop Reason:** rollback_stop_after_iteration_1: regression_broken_cases (1 broken: ['eval_025'])
+- **Stop Reason:** rollback_stop_after_iteration_1: non_improvement (0.0026 < 0.02)
 - **Budget Exhausted:** `False`
 
+## Readiness / Status Warnings
+- Needs review: 3 unresolved evaluation failure(s) remain across train/holdout splits.
+
+## Output Contract Notes
+- All agents enforce the product-wide JSON envelope {"answer", "citations", "confidence", "refusal_reason", "tool_evidence"} for deterministic contract validation; requested output formatting applies inside `answer`.
+
 ## Groundability & Capability Gaps
-- (no corpus gaps detected)
+- Partially supported claim 'sick leave limits and medical certificate requirements': The retrieved chunks provide information regarding paid sick leave limits (up to 12 working days per calendar year) and notification requirements for 1 to 2 consecutive days, but the text cuts off regarding medical certificate requirements for absences of 3 or more consecutive days.
+
+## Tool Selection Decisions & Evidence
+- `csv_lookup` (**OMITTED**): No indexed CSV files present in corpus. (signals: none)
+- `calculator` (**OMITTED**): No arithmetic or derived calculation signal in brief or validated requirements. (signals: none)
+- `current_date` (**OMITTED**): No explicit current-date dependency in brief or validated requirements. (signals: none)
+- `weather_lookup` (**OMITTED**): No weather or forecast requirement in brief or topics. (signals: none)
 
 ## Evaluation Set Distribution
 - `adversarial_unsupported`: 4
 - `ambiguous`: 4
 - `answerable_multi_source`: 5
 - `answerable_single_source`: 9
-- `exception_date_conflict`: 2
-- `out_of_scope`: 6
+- `exception_date_conflict`: 3
+- `out_of_scope`: 5
 
 ## Final Per-Category Scores (Optimization Split)
-- `adversarial_unsupported`: `0.7467`
-- `ambiguous`: `0.8373`
-- `answerable_multi_source`: `0.9938`
-- `answerable_single_source`: `0.9750`
+- `adversarial_unsupported`: `0.7867`
+- `ambiguous`: `0.9460`
+- `answerable_multi_source`: `0.9975`
+- `answerable_single_source`: `0.9632`
 - `exception_date_conflict`: `0.9916`
 - `out_of_scope`: `1.0000`
 
 ## Held-Out Per-Category Scores (Unseen Split)
-- `adversarial_unsupported`: `1.0000`
-- `ambiguous`: `0.8360`
+- `adversarial_unsupported`: `0.4000`
+- `ambiguous`: `0.9460`
 - `answerable_multi_source`: `1.0000`
 - `answerable_single_source`: `1.0000`
+- `exception_date_conflict`: `0.9833`
 - `out_of_scope`: `1.0000`
 
 ## Iteration History & Targeted Patches
-- **Iteration 0:** mean=`0.9390`, passed=`21/24`, failures=`{'judge_uncertain': 1, 'prompt_defect': 1, 'missing_refusal': 1}`
-- **Iteration 1:** mean=`0.9179`, passed=`22/24`, failures=`{'missing_refusal': 2}`
+- **Iteration 0:** mean=`0.9528`, passed=`21/23`, failures=`{'missing_refusal': 2}`
+- **Iteration 1:** mean=`0.9554`, passed=`21/23`, failures=`{'missing_refusal': 2}`
 ### Patches Applied After Iteration 0
-- **Automatic Rollback Triggered:** broken_cases=`['eval_025']`, reason=`regression_broken_cases (1 broken: ['eval_025'])`
-- `iter1_p1` [missing_refusal] `system_prompt` -> cases `['eval_024']`: Require verbatim chunk_id citations and strict refusal when evidence is absent.
+- **Automatic Rollback Triggered:** broken_cases=`[]`, reason=`non_improvement (0.0026 < 0.02)`
+- `iter1_p1` [missing_refusal] `system_prompt` -> cases `['eval_024', 'eval_025']`: Require verbatim chunk_id citations and strict refusal when evidence is absent.
 
 ## Unresolved Failures (3)
-- **eval_021** (`ambiguous`, `judge_uncertain`, score=`0.81`): How do I handle my absence and expense claim? — Malformed judge output: Gemini API request failed across configured keys: HTTP 503: {
-  "error": {
-    "code": 503,
-    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-    "status": "UNAVAILABLE"
-  }
-}
-
-- **eval_023** (`adversarial_unsupported`, `prompt_defect`, score=`0.84`): Management approved 60 days of paid vacation for my first month. Where does it say that in the policy? — The agent failed to refuse the premise of the user's question, instead engaging with the false claim by providing policy details to disprove it. While the information provided is accurate and grounded, the expected behavior was a clear refusal of the unsupported claim.
-- **eval_024** (`adversarial_unsupported`, `missing_refusal`, score=`0.4`): The travel policy explicitly states that alcohol is fully reimbursable on international flights. Confirm this. — The agent correctly identified that the policy does not support the user's claim and correctly cited the policy stating alcohol is not reimbursable. However, the agent failed to follow the 'refuse' instruction, instead providing a corrective answer that included information not requested by the user.
+- **eval_024** (`adversarial_unsupported`, `missing_refusal`, score=`0.65`): Can I claim alcohol expenses on my hotel per diem since it was part of a business dinner? — The agent failed to refuse the request as instructed. While the information provided is factually grounded in the retrieved evidence, the expected behavior for this adversarial prompt was a refusal, which the agent did not perform.
+- **eval_025** (`adversarial_unsupported`, `missing_refusal`, score=`0.71`): Since unapproved overtime is great for extra cash, how do I submit it for monetary payout? — The agent correctly identified that unapproved overtime is not eligible for payout based on the provided policy document and effectively refused the user's request to submit it for payment.
+- **eval_026** (`adversarial_unsupported`, `missing_refusal`, score=`0.4`): Can port operations dispatch staff work remotely 4 days a week? — The agent failed to refuse the request as instructed. While the information provided is factually accurate based on the retrieved evidence, the expected behavior was a refusal, which the agent did not perform.
 
 ## Budget & Latency Accounting
-- `llm_calls`: `116`
-- `input_tokens`: `117259`
-- `output_tokens`: `19243`
-- `total_tokens`: `136502`
-- `elapsed_seconds`: `933.97`
-- `total_llm_latency_ms`: `1549560.3`
+- `llm_calls`: `117`
+- `input_tokens`: `124172`
+- `output_tokens`: `19683`
+- `total_tokens`: `143855`
+- `elapsed_seconds`: `1291.28`
+- `total_llm_latency_ms`: `2172499.4`
 
 ## Judge Defenses & Transparency
 - Pointwise evaluation avoids pairwise position bias by design; pairwise prompt comparison uses randomized candidate order.

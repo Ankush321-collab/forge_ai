@@ -1,0 +1,21 @@
+bike_code,bike_type,size,price_per_hour,price_half_day,price_full_day,price_week,deposit,notes
+CB1,city bike,S,8,25,40,200,100,Comfortable upright riding position
+CB2,city bike,M/L,8,25,40,200,100,Includes rear luggage rack
+HB1,hybrid,S/M,10,30,45,225,100,Suitable for paved roads and gravel paths
+HB2,hybrid,L/XL,10,30,45,225,100,Lightweight frame with 21 gears
+MTB1,hardtail mountain bike,S/M,12,35,55,275,150,Front suspension with 100mm travel
+MTB2,hardtail mountain bike,L/XL,12,35,55,275,150,Front suspension with hydraulic disc brakes
+FS1,full-suspension mountain bike,M,18,55,85,425,250,Front and rear suspension for technical trails
+FS2,full-suspension mountain bike,L/XL,18,55,85,425,250,Designed for advanced mountain trails
+RB1,road bike,S/M,14,40,65,325,200,Lightweight frame for paved roads
+RB2,road bike,L/XL,14,40,65,325,200,Drop handlebars and 22 gears
+EB1,e-bike (city),S/M,20,60,90,450,300,500Wh battery with 60km estimated range
+EB2,e-bike (city),L/XL,22,65,100,500,300,625Wh battery with 80km estimated range
+EMTB1,e-MTB,M/L,28,85,130,650,400,750Wh battery with 70km estimated range
+KB1,kids bike,20-inch,6,18,30,150,50,Suitable for children aged 6-9
+TB1,tandem,M/L,16,45,75,375,200,Two-person bicycle for paved routes
+AD1,add-on,,,,8,,,Child seat with maximum weight of 22kg
+AD2,add-on,,,,15,,,Child trailer with maximum combined load of 40kg
+AD3,add-on,,,,3,,,Heavy-duty bicycle lock
+AD4,add-on,,,,10,,,Handlebar-mounted GPS unit
+AD5,add-on,,,,25,,,Compatible extra e-bike battery

@@ -775,3 +775,73 @@ def test_streamlit_deployment_helpers_and_entrypoint(
     assert any("ForgeAI" in t.value for t in at.title)
 
 
+def test_pipeline_live_log_callback_and_ui_logs_section(tmp_path: Path) -> None:
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    from forgeai.config import load_config
+    from forgeai.logging_utils import RunLogger
+    from forgeai.pipeline import run_factory_build
+
+    # 1. RunLogger callback receives events and never crashes pipeline if callback errors
+    def _boom(_rec: dict[str, object]) -> None:
+        raise RuntimeError("listener broken")
+
+    failing_logger = RunLogger("test_run", tmp_path / "boom.jsonl", on_event=_boom)
+    failing_logger.log("phase0", "run_started", payload={"ok": True})
+    assert (tmp_path / "boom.jsonl").is_file()
+
+    # 2. run_factory_build streams events via event_callback
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.md").write_text("# Policy\nMFA requires FIDO2 keys.", encoding="utf-8")
+    streamed: list[dict[str, object]] = []
+    cfg = load_config()
+    cfg.provider = "mock"
+    run_factory_build(
+        brief_text="Answer MFA questions.",
+        documents_dir=docs,
+        output_dir=tmp_path / "out_stream",
+        config=cfg,
+        dry_run=True,
+        run_id=".",
+        event_callback=streamed.append,
+    )
+    events_seen = [str(ev.get("event")) for ev in streamed]
+    assert "run_started" in events_seen
+    assert "indexing_started" in events_seen
+    assert "corpus_indexed" in events_seen
+
+    # 3. UI renders Pipeline Logs & Status section and populates logs after run
+    ui_path = Path(__file__).resolve().parents[2] / "forgeai" / "ui.py"
+    at = AppTest.from_file(str(ui_path), default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert any("Pipeline Logs & Status" in sh.value for sh in at.subheader)
+
+    dry_checkbox = [c for c in at.checkbox if "Dry Run" in c.label][0]
+    dry_checkbox.set_value(True)
+    at.text_area[0].set_value("Answer MFA questions cleanly.")
+    at.text_input[0].set_value(str(docs))
+    at.text_input[1].set_value(str(tmp_path / "ui_logs_out"))
+    at.button[0].click().run()
+
+    assert not at.exception
+    assert (tmp_path / "ui_logs_out" / "logs" / "events.jsonl").is_file()
+    assert any("run_started" in c.value and "PHASE1" in c.value for c in at.code)
+    assert any("#ff5f56" in m.value and "PHASE1" in m.value for m in at.markdown)
+
+    # 4. Mac terminal HTML escapes payloads safely
+    from forgeai.ui import _render_mac_terminal
+
+    term_html = _render_mac_terminal(
+        [{"timestamp": "2026-11-30T01:00:00Z", "stage": "phase2", "event": "stage_failed", "payload": {"msg": "<script>alert(1)</script>"}}],
+        status_label="LIVE",
+        is_live=True,
+    )
+    assert "<script>" not in term_html
+    assert "&lt;script&gt;" in term_html
+    assert "● LIVE" in term_html
+
+
+

@@ -6,7 +6,7 @@ import shutil
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from forgeai.config import ForgeAIConfig
 from forgeai.documents.pipeline import index_corpus
@@ -76,6 +76,7 @@ def run_factory_build(
     run_id: str | None = None,
     eval_target_count: int = 30,
     dry_run: bool = False,
+    event_callback: Callable[[dict[str, Any]], None] | None = None,
 ) -> FinalReport:
     """Execute the full ForgeAI pipeline from brief + documents to final report."""
     capped_iters = min(max(0, max_iterations), MAX_OPTIMIZER_ITERATIONS)
@@ -103,7 +104,7 @@ def run_factory_build(
     else:
         resolved_id, paths = init_run_directories(output_dir, run_id=run_id)
 
-    logger = RunLogger(resolved_id, paths.log_file)
+    logger = RunLogger(resolved_id, paths.log_file, on_event=event_callback)
     meta = RunMetadata(
         run_id=resolved_id,
         mode=mode,
@@ -117,6 +118,7 @@ def run_factory_build(
     logger.log("phase0", "run_started", payload={"documents_dir": str(documents_dir), "mode": mode})
 
     # Phase 1: Document extraction, source inventory, and indexing
+    logger.log("phase1", "indexing_started", payload={"documents_dir": str(documents_dir)})
     inventory, manifest, retriever = index_corpus(
         source_dir=documents_dir,
         output_dir=paths.index_dir,
@@ -236,6 +238,7 @@ def run_factory_build(
         # Phase 2: Intake interviewer
         current_stage = "phase2_intake"
         tracker.start_stage(current_stage)
+        logger.log("phase2", "intake_started")
         requirements = run_intake_interview(
             brief=brief_text,
             inventory=inventory,
@@ -252,6 +255,7 @@ def run_factory_build(
         # Phase 3: Source Groundability Guard (flags gaps back into requirements stage)
         current_stage = "phase3_grounding"
         tracker.start_stage(current_stage)
+        logger.log("phase3", "groundability_started")
         grounding = run_groundability_guard(
             req=requirements,
             retriever=retriever,
@@ -305,6 +309,7 @@ def run_factory_build(
         # Phase 4: Declarative agent generation + prompt linter (or Prompt Tournament)
         current_stage = "phase4_generator"
         tracker.start_stage(current_stage)
+        logger.log("phase4", "agent_generation_started", payload={"tournament": tournament})
         if tournament:
             tournament_candidates = generate_agent_candidates(
                 req=requirements,
@@ -346,6 +351,7 @@ def run_factory_build(
         # Phase 6: Auto-generated evaluation set (20+ cases, 6-category check)
         current_stage = "phase6_eval_generation"
         tracker.start_stage(current_stage)
+        logger.log("phase6", "eval_generation_started", payload={"target_count": eval_target_count})
         eval_cases, eval_validation = generate_eval_set(
             req=requirements,
             grounding=grounding,
@@ -393,6 +399,7 @@ def run_factory_build(
     if not budget_exhausted and not fatal_failure and len(eval_cases) >= 20 and train_cases:
         try:
             tracker.start_stage("phase7_eval_iter_0")
+            logger.log("phase7", "baseline_eval_started", iteration=0, payload={"cases": len(train_cases)})
             if tournament and tournament_candidates and len(tournament_candidates) > 1:
                 best_score = -1.0
                 best_sc: IterationScorecard | None = None
@@ -489,6 +496,12 @@ def run_factory_build(
             candidate_def = apply_patches(definition, patches)
             try:
                 tracker.start_stage(f"phase8_opt_iter_{it}")
+                logger.log(
+                    "phase8",
+                    "optimization_iteration_started",
+                    iteration=it,
+                    payload={"patches": len(patches)},
+                )
                 cand_runner = GenericAgentRunner(
                     definition=candidate_def,
                     retriever=retriever,
@@ -583,6 +596,7 @@ def run_factory_build(
     if not budget_exhausted and holdout_cases:
         try:
             tracker.start_stage("phase8_holdout")
+            logger.log("phase8", "holdout_eval_started", payload={"cases": len(holdout_cases)})
             final_runner = GenericAgentRunner(
                 definition=definition,
                 retriever=retriever,

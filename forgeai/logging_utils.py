@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import threading
 import uuid
+from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,11 +54,17 @@ def init_run_directories(output_dir: Path, run_id: str | None = None) -> tuple[s
 class RunLogger:
     """Append-only structured JSONL logger scoped to a run_id."""
 
-    def __init__(self, run_id: str, log_file: Path) -> None:
+    def __init__(
+        self,
+        run_id: str,
+        log_file: Path,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
+    ) -> None:
         self.run_id = run_id
         self.log_file = log_file
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        self._on_event = on_event
 
     def log(
         self,
@@ -65,7 +73,7 @@ class RunLogger:
         iteration: int | None = None,
         payload: dict[str, Any] | None = None,
     ) -> None:
-        """Write one structured JSON log line."""
+        """Write one structured JSON log line and notify any live listener."""
         record = {
             "timestamp": datetime.now(UTC).isoformat(),
             "run_id": self.run_id,
@@ -76,3 +84,7 @@ class RunLogger:
         }
         with self._lock, self.log_file.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        if self._on_event is not None:
+            # Live UI listeners must never interrupt pipeline execution.
+            with suppress(Exception):
+                self._on_event(record)
